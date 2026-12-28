@@ -1,51 +1,46 @@
-@media (max-width: 1080px) {
-  .stats-grid {
+/* =====================================================================
+   DoseMate Responsive Breakpoints v2 (Sidebar Drawer + Fluid Grids)
+   ===================================================================== */
+
+@media (max-width: 1180px) {
+  .kpi-strip, .quick-actions, .reminder-summary-bar, .chart-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .dashboard-grid,
-  .explanation-grid {
+  .lower-grid, .explanation-grid, .trends-layout {
     grid-template-columns: 1fr;
   }
+  .hero-banner { grid-template-columns: 1fr; }
+  .metric-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 290px; }
+  .step-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 900px) {
-  .menu-toggle {
-    display: inline-grid;
-    place-items: center;
-  }
-  .app-shell,
-  .auth-shell {
-    grid-template-columns: 1fr;
-  }
-  .auth-aside {
-    display: none;
-  }
+@media (max-width: 960px) {
   .sidebar {
-    position: fixed;
-    top: 64px;
-    left: -270px;
-    bottom: 0;
-    width: 260px;
-    z-index: 55;
-    transition: left 0.2s ease;
+    transform: translateX(-100%);
+    width: 276px !important;
   }
-  .sidebar.open {
-    left: 0;
-  }
-  .backdrop.open {
-    display: block;
-  }
-  .main-content {
-    padding: 20px 16px 40px;
-  }
+  .sidebar.is-open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .sidebar-collapse-btn { display: none; }
+  .app-main { margin-left: 0 !important; }
+  .menu-toggle { display: inline-grid; }
+  .top-header { padding: 10px 16px; }
+  .app-content { padding: 18px 16px 36px; }
+  .safety-footer { margin: 0 16px 20px; }
 }
 
-@media (max-width: 600px) {
-  .stats-grid,
-  .form-grid-2 {
+@media (max-width: 720px) {
+  .hero-banner, .page-banner { padding: 22px 20px; border-radius: 20px; }
+  .hero-right { flex-direction: column; align-items: flex-start; width: 100%; }
+  .pulse-art { display: none; }
+  .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+  .reminder-actions { width: 100%; }
+  .btn-dose { flex: 1; min-width: 110px; }
+}
+
+@media (max-width: 540px) {
+  .kpi-strip, .quick-actions, .reminder-summary-bar, .chart-stats, .metric-list, .step-list, .slot-selector, .med-grid {
     grid-template-columns: 1fr;
   }
-  .topbar-actions .pill {
-    display: none;
-  }
+  .panel, .card, .chart-card { padding: 18px 16px; border-radius: 18px; }
+  .btn-dose { width: 100%; }
 }

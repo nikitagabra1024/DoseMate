@@ -36,15 +36,24 @@ def process_medical_report(report_id: int, db: Session):
             report.processing_status = "NEEDS_REVIEW"
             extraction_status = "NEEDS_REVIEW"
 
-        # Save extracted text in database
-        extraction = ReportExtraction(
-            report_id=report.report_id,
-            extracted_text=extracted_text,
-            extraction_engine="PyMuPDF + EasyOCR",
-            extraction_status=extraction_status
-        )
+        # Save or update extracted text in database (prevents UNIQUE report_id crash on re-process)
+        extraction = db.query(ReportExtraction).filter(
+            ReportExtraction.report_id == report.report_id
+        ).first()
 
-        db.add(extraction)
+        if extraction:
+            extraction.extracted_text = extracted_text
+            extraction.extraction_engine = "PyMuPDF + EasyOCR"
+            extraction.extraction_status = extraction_status
+        else:
+            extraction = ReportExtraction(
+                report_id=report.report_id,
+                extracted_text=extracted_text,
+                extraction_engine="PyMuPDF + EasyOCR",
+                extraction_status=extraction_status
+            )
+            db.add(extraction)
+
         db.commit()
         db.refresh(extraction)
 

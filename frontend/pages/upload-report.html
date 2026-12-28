@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Medical Report — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/reports.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <nav class="workflow-stepper" aria-label="Report workflow">
+        <a href="upload-report.html" class="wf-step is-active">1. Upload Report</a>
+        <a href="verify-report.html" class="wf-step">2. Verify Test Results</a>
+        <a href="report-explanation.html" class="wf-step">3. AI Summary</a>
+      </nav>
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">Step 1 of 3 &bull; OCR Extraction</div>
+          <h1 data-i18n="upload_title">Upload Medical Report or Prescription</h1>
+          <p data-i18n="upload_sub">Upload a synthetic PDF, JPG, JPEG, or PNG file (max 10 MB). We extract text and flag anything unclear.</p>
+        </div>
+        <a href="report-history.html" class="btn">📄 View Report History</a>
+      </section>
+
+      <div id="upload-error" class="auth-alert" role="alert"></div>
+
+      <div id="blur-warning-box" class="banner-alert warning" style="display:none;" role="alert">
+        <span class="banner-icon" aria-hidden="true">⚠️</span>
+        <div>
+          <strong>Possible Blurry or Low-Contrast Image Detected</strong>
+          We will still attempt OCR extraction, and every unreadable or low-confidence value will be explicitly flagged for manual review. DoseMate never guesses missing numbers or doses.
+        </div>
+      </div>
+
+      <section class="panel">
+        <form id="upload-report-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="report-type">Document Type</label>
+              <select id="report-type" required>
+                <option value="LAB_REPORT">Laboratory Report (Blood / Urine / Lipid / etc.)</option>
+                <option value="PRESCRIPTION">Prescription (Medicines &amp; Dosages)</option>
+                <option value="OTHER">Other Medical Document</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="report-date">Report Date (synthetic)</label>
+              <input type="date" id="report-date" />
+            </div>
+          </div>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose a PDF or image report to upload">
+            <input type="file" id="report-file" accept=".pdf,.jpg,.jpeg,.png" />
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </span>
+            <h3>Tap or Drop Your Synthetic Report Here</h3>
+            <p class="text-muted mt-1">Supported formats: <strong>PDF, JPG, JPEG, PNG</strong> &bull; Maximum size: <strong>10 MB</strong></p>
+            <p class="text-muted" style="font-size:0.86rem; margin-top:6px;">Tip: Use synthetic test data only — including a blurry image to test low-confidence safety flags.</p>
+          </div>
+
+          <div class="file-meta" id="file-meta">
+            <div class="row">
+              <img id="file-preview-img" class="preview-thumb" alt="Selected report preview" style="display:none;" />
+              <div>
+                <strong id="selected-file-name">file.pdf</strong>
+                <div class="text-muted" id="selected-file-size">0 KB</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" id="clear-file-btn">Remove</button>
+          </div>
+
+          <div class="banner-alert info mt-3">
+            <span class="banner-icon" aria-hidden="true">🛡️</span>
+            <div>
+              <strong>Human-in-the-Loop Safety Promise</strong>
+              Nothing extracted from this upload is saved to your Health Trends or Medicine Reminders until you or your caregiver review and confirm it on the next screen.
+            </div>
+          </div>
+
+          <div class="row mt-2">
+            <button type="submit" class="btn btn-emerald btn-lg" id="upload-submit-btn">📤 Upload &amp; Run OCR Extraction</button>
+            <a href="report-history.html" class="btn btn-lg">View Uploaded Reports</a>
+          </div>
+        </form>
+
+        <div class="processing-panel mt-3" id="processing-panel">
+          <h2 style="font-size:1.3rem;">Processing Your Document...</h2>
+          <p id="processing-message" class="text-muted mt-1">Preparing upload...</p>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="step-list">
+            <div class="step-item" data-step="1">1. Upload File</div>
+            <div class="step-item" data-step="2">2. Run OCR</div>
+            <div class="step-item" data-step="3">3. Extract Test Results</div>
+            <div class="step-item" data-step="4">4. Extract Medicines</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel mt-3">
+        <div class="panel-head">
+          <div>
+            <h2>Your Uploaded Reports</h2>
+            <p class="panel-sub">Your uploaded files and extracted text are safely saved. Click Verify or Explain anytime.</p>
+          </div>
+          <a href="report-history.html" class="btn btn-sm">Full History</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Document</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="upload-recent-reports-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/reports.js"></script>
+</body>
+</html>

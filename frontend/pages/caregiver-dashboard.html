@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caregiver Oversight Dashboard — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">Consent-Based Family Access</div>
+          <h1 data-i18n="caregiver_title">Caregiver Oversight Dashboard</h1>
+          <p data-i18n="caregiver_sub">Monitor authorized elderly patients, missed-dose alerts, reports, and medicine reminders.</p>
+        </div>
+        <a href="profile.html" class="btn btn-lg">🔒 Manage Consent Links</a>
+      </section>
+
+      <h2 class="section-title mb-2">Authorized Patients</h2>
+      <div class="patient-switch-grid" id="cg-patient-grid"></div>
+
+      <div id="cg-missed-banner" class="banner-alert danger" style="display:none;" role="alert">
+        <span class="banner-icon" aria-hidden="true">🚨</span>
+        <div>
+          <strong>Missed Dose Alert for Family Caregiver</strong>
+          <span data-cg-missed>One or more scheduled doses were missed.</span>
+        </div>
+      </div>
+
+      <section class="kpi-strip">
+        <div class="kpi-card">
+          <span class="kpi-icon mint" aria-hidden="true">📄</span>
+          <div>
+            <div id="cg-kpi-reports" class="kpi-num">0</div>
+            <div class="kpi-label">Patient Reports</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-icon amber" aria-hidden="true">🔍</span>
+          <div>
+            <div id="cg-kpi-pending" class="kpi-num">0</div>
+            <div class="kpi-label">Awaiting Review</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-icon red" aria-hidden="true">⚠️</span>
+          <div>
+            <div id="cg-kpi-missed" class="kpi-num">0</div>
+            <div class="kpi-label">Missed Dose Alerts</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-icon blue" aria-hidden="true">📊</span>
+          <div>
+            <div id="cg-kpi-adherence" class="kpi-num">0%</div>
+            <div class="kpi-label">Recorded Adherence</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="lower-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Reminder Monitoring — <span id="cg-active-patient-name">Patient</span></h2>
+              <p class="panel-sub">Recent and upcoming medicine reminders (authorized access only)</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Slot &amp; Time</th>
+                  <th>Medicine</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="cg-reminders-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Authorized Reports</h2>
+              <p class="panel-sub">Review &amp; verify on behalf of patient</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Report</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="cg-reports-tbody"></tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/caregiver.js"></script>
+</body>
+</html>

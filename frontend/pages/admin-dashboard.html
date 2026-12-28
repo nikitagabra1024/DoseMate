@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <div id="admin-access-denied" class="banner-alert danger" style="display:none;" role="alert">
+        <span class="banner-icon" aria-hidden="true">🔒</span>
+        <div>
+          <strong>Admin Access Required</strong>
+          <span>This page is reserved for Administrator accounts. Please return to your dashboard.</span>
+          <div class="mt-2"><a href="dashboard.html" class="btn btn-sm">Back to Dashboard</a></div>
+        </div>
+      </div>
+
+      <div id="admin-console-body">
+        <section class="page-banner">
+          <div>
+            <div class="eyebrow">System Governance &amp; Monitoring</div>
+            <h1>Admin Control Center</h1>
+            <p>Manage registered Patients, Caregivers, and Administrators, monitor platform activity, and review audit logs.</p>
+          </div>
+          <div class="row">
+            <span class="chip chip-verified" id="admin-email-status">Email: Checking...</span>
+            <span class="chip chip-blue" id="admin-sms-status">SMS: Checking...</span>
+          </div>
+        </section>
+
+        <section class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-icon blue" aria-hidden="true">👥</span>
+            <div>
+              <div id="adm-total-users" class="kpi-num">0</div>
+              <div class="kpi-label">Total Users</div>
+              <div id="adm-active-users-foot" class="kpi-foot">—</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-icon mint" aria-hidden="true">👵</span>
+            <div>
+              <div id="adm-patients" class="kpi-num">0</div>
+              <div class="kpi-label">Patients</div>
+              <div id="adm-caregivers-foot" class="kpi-foot">—</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-icon amber" aria-hidden="true">📄</span>
+            <div>
+              <div id="adm-reports" class="kpi-num">0</div>
+              <div class="kpi-label">Medical Reports</div>
+              <div id="adm-pending-reports-foot" class="kpi-foot">—</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-icon mint" aria-hidden="true">💊</span>
+            <div>
+              <div id="adm-meds" class="kpi-num">0</div>
+              <div class="kpi-label">Confirmed Medicines</div>
+              <div id="adm-reminders-foot" class="kpi-foot">—</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn is-active" data-adm-tab="users">User Accounts</button>
+          <button type="button" class="tab-btn" data-adm-tab="audit">Audit Logs</button>
+        </div>
+
+        <section class="panel tab-pane is-active" data-adm-pane="users">
+          <div class="panel-head">
+            <div>
+              <h2>Registered Accounts</h2>
+              <p class="panel-sub">Update roles or activate/deactivate accounts. Every change is automatically recorded in Audit Logs.</p>
+            </div>
+            <div class="row">
+              <input type="search" id="adm-search" class="input" placeholder="Search name or email..." style="width:230px; min-height:40px;" />
+              <select id="adm-role-filter" class="select" style="width:160px; min-height:40px;">
+                <option value="ALL">All Roles</option>
+                <option value="PATIENT">Patient</option>
+                <option value="CAREGIVER">Caregiver</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name &amp; Phone</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adm-users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel tab-pane" data-adm-pane="audit">
+          <div class="panel-head">
+            <div>
+              <h2>System Audit Logs</h2>
+              <p class="panel-sub">Chronological record of administrative actions for security &amp; accountability.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Details</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="adm-audit-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

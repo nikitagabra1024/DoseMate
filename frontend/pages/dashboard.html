@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="hero-banner">
+        <div>
+          <div class="hero-eyebrow" id="today-date">Today</div>
+          <h1 class="hero-title" id="greeting">Good Morning!</h1>
+          <p class="hero-sub" data-i18n="hero_sub">Here is your medicine schedule and report summary for today.</p>
+          <div class="row mt-3">
+            <a href="upload-report.html" class="btn btn-emerald btn-lg" data-i18n="upload_report_cta">+ Upload New Report</a>
+            <button type="button" class="btn btn-voice btn-lg" id="dashboard-speak-btn">
+              <span aria-hidden="true">🔊</span>
+              <span data-speak-label data-i18n="read_aloud">Read Aloud</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="adherence-ring-card" aria-label="Today's dose completion">
+            <svg class="ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="ring-track" cx="50" cy="50" r="40" />
+              <circle class="ring-progress" id="hero-ring-progress" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+            </svg>
+            <div>
+              <div class="ring-label" data-i18n="todays_doses_ring">Today's Doses</div>
+              <div class="ring-value" id="hero-ring-pct">0%</div>
+              <div class="ring-sub" id="hero-ring-sub">0 of 0 taken</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="missed-alert-banner" class="banner-alert danger" style="display:none;" role="alert">
+        <span class="banner-icon" aria-hidden="true">⚠️</span>
+        <div>
+          <strong>Missed Dose Alert</strong>
+          <span data-missed-text>You have a missed dose recorded in your recent history.</span>
+        </div>
+      </div>
+
+      <section class="kpi-strip">
+        <a href="report-history.html" class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-icon mint" aria-hidden="true">📄</span>
+            <span class="kpi-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div>
+            <div id="kpi-reports" class="kpi-num">00</div>
+            <div class="kpi-label" data-i18n="kpi_reports">Total Reports</div>
+            <div id="kpi-reports-foot" class="kpi-foot">—</div>
+          </div>
+        </a>
+
+        <a href="medicines.html" class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-icon blue" aria-hidden="true">💊</span>
+            <span class="kpi-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div>
+            <div id="kpi-medicines" class="kpi-num">00</div>
+            <div class="kpi-label" data-i18n="kpi_medicines">Active Medicines</div>
+            <div class="kpi-foot" data-i18n="kpi_confirmed_active">Confirmed &amp; active</div>
+          </div>
+        </a>
+
+        <a href="reminders.html" class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-icon mint" aria-hidden="true">✓</span>
+            <span class="kpi-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div>
+            <div id="kpi-completed" class="kpi-num">0 / 0</div>
+            <div class="kpi-label" data-i18n="kpi_completed">Completed Today</div>
+            <div id="kpi-completed-foot" class="kpi-foot">—</div>
+          </div>
+        </a>
+
+        <a href="reminders.html" class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-icon amber" aria-hidden="true">⏰</span>
+            <span class="kpi-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div>
+            <div id="kpi-pending" class="kpi-num">00</div>
+            <div class="kpi-label" data-i18n="kpi_pending">Pending Doses</div>
+            <div id="kpi-pending-foot" class="kpi-foot">—</div>
+          </div>
+        </a>
+      </section>
+
+      <section class="quick-actions">
+        <a href="verify-report.html" class="quick-card">
+          <span class="q-icon">✓</span>
+          <div>
+            <div data-i18n="qa_verify">Verify Results</div>
+            <div class="text-muted" style="font-size:0.78rem; font-weight:500;" data-i18n="qa_verify_sub">Review extracted data</div>
+          </div>
+        </a>
+        <a href="report-explanation.html" class="quick-card">
+          <span class="q-icon" style="background:var(--indigo-soft); color:var(--indigo-text);">✦</span>
+          <div>
+            <div data-i18n="qa_ai">AI Summary</div>
+            <div class="text-muted" style="font-size:0.78rem; font-weight:500;" data-i18n="qa_ai_sub">English • हिन्दी • मराठी</div>
+          </div>
+        </a>
+        <a href="health-trends.html" class="quick-card">
+          <span class="q-icon" style="background:var(--blue-soft); color:var(--blue-text);">📈</span>
+          <div>
+            <div data-i18n="qa_trends">Health Trends</div>
+            <div class="text-muted" style="font-size:0.78rem; font-weight:500;" data-i18n="qa_trends_sub">Confirmed metrics</div>
+          </div>
+        </a>
+        <a href="add-medicine.html" class="quick-card">
+          <span class="q-icon" style="background:var(--amber-soft); color:var(--amber-text);">+</span>
+          <div>
+            <div data-i18n="qa_add_med">Add Medicine</div>
+            <div class="text-muted" style="font-size:0.78rem; font-weight:500;" data-i18n="qa_add_med_sub">Create schedule</div>
+          </div>
+        </a>
+      </section>
+
+      <section class="lower-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="today_schedule">Today's Medicine Schedule</h2>
+              <p id="schedule-summary" class="panel-sub">Loading your live schedule...</p>
+            </div>
+            <a href="reminders.html" class="btn btn-sm" data-i18n="all_reminders">Open All Reminders</a>
+          </div>
+          <div id="today-schedule-list">
+            <div class="skeleton" style="height:74px; margin-bottom:12px;"></div>
+            <div class="skeleton" style="height:74px;"></div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="latest_report">Latest Medical Report</h2>
+              <p class="panel-sub" data-i18n="latest_report_sub">Human verification required before saving</p>
+            </div>
+          </div>
+          <div id="latest-report-card">
+            <div class="skeleton" style="height:120px;"></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel mt-3">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="recent_reports_title">Recent Uploaded Reports</h2>
+            <p class="panel-sub" data-i18n="recent_reports_sub">Your recently uploaded medical reports and prescriptions</p>
+          </div>
+          <a href="report-history.html" class="btn btn-sm" data-i18n="view_all_reports">View All Reports</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_file">File Name</th>
+                <th data-i18n="th_type">Type</th>
+                <th data-i18n="th_date">Date</th>
+                <th data-i18n="th_status">Status</th>
+                <th data-i18n="th_actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recent-reports-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

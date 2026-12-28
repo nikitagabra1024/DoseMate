@@ -2,7 +2,7 @@
 from sqlalchemy.orm import Session
 from pwdlib import PasswordHash
 
-from models import User
+from models import User, PatientProfile, ConsentRecord
 from schemas import UserRegister
 
 
@@ -46,9 +46,33 @@ def register_user(user_data: UserRegister, db: Session):
         account_type=user_data.account_type
     )
 
-    # Save user in database
+    # Save user + initial profile + default consent records in database
     try:
         db.add(new_user)
+        db.flush()
+
+        pref_lang = getattr(user_data, "preferred_language", "ENGLISH") or "ENGLISH"
+        if new_user.account_type == "PATIENT":
+            db.add(PatientProfile(
+                user_id=new_user.user_id,
+                preferred_language=pref_lang,
+                timezone="Asia/Kolkata",
+            ))
+            # Create default consent records (user can toggle anytime)
+            for ctype, channel in [
+                ("CAREGIVER_ACCESS", None),
+                ("CAREGIVER_NOTIFICATIONS", "IN_APP"),
+                ("REMINDER_CHANNEL", "WEB_PUSH"),
+                ("PHONE_USAGE", "SMS"),
+            ]:
+                db.add(ConsentRecord(
+                    user_id=new_user.user_id,
+                    consent_type=ctype,
+                    channel=channel,
+                    status="DECLINED",
+                    notice_version="v1.0",
+                ))
+
         db.commit()
         db.refresh(new_user)
 
@@ -60,7 +84,8 @@ def register_user(user_data: UserRegister, db: Session):
                 "full_name": new_user.full_name,
                 "email": new_user.email,
                 "phone": new_user.phone,
-                "account_type": new_user.account_type
+                "account_type": new_user.account_type,
+                "preferred_language": pref_lang
             }
         }
 
@@ -99,6 +124,10 @@ def login_user(user_data, db: Session):
             "message": "Your account is inactive"
         }
 
+    # Fetch preferred language from profile if exists
+    prof = db.query(PatientProfile).filter(PatientProfile.user_id == user.user_id).first()
+    pref_lang = prof.preferred_language if prof else "ENGLISH"
+
     # Return successful login response
     return {
         "status": "success",
@@ -107,6 +136,8 @@ def login_user(user_data, db: Session):
             "user_id": user.user_id,
             "full_name": user.full_name,
             "email": user.email,
-            "account_type": user.account_type
+            "phone": user.phone,
+            "account_type": user.account_type,
+            "preferred_language": pref_lang
         }
     }

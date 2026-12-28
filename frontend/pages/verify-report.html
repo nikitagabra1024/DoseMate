@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Extracted Report Data — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/reports.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <nav class="workflow-stepper" aria-label="Report workflow">
+        <a href="upload-report.html" class="wf-step is-done">✓ Upload Report</a>
+        <a href="verify-report.html" class="wf-step is-active">2. Verify Test Results</a>
+        <a href="report-explanation.html" class="wf-step">3. AI Summary</a>
+      </nav>
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">Step 2 of 3 &bull; Human-in-the-Loop Safety</div>
+          <h1 data-i18n="verify_title">Human-in-the-Loop Verification</h1>
+          <p data-i18n="verify_sub">Please review and confirm every extracted value before anything is saved to trends or reminders.</p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-emerald btn-lg" id="re-extract-btn">↻ Re-Extract Report</button>
+          <a id="goto-explanation-btn" href="report-explanation.html" class="btn btn-voice btn-lg">🔊 Read Simple Explanation</a>
+        </div>
+      </section>
+
+      <div class="panel mb-3">
+        <div class="row-between">
+          <div class="field" style="margin:0; flex:1; min-width:260px;">
+            <label for="verify-report-select">Select Report to Verify</label>
+            <select id="verify-report-select"></select>
+          </div>
+          <div class="row" style="align-items:center; padding-top:24px;">
+            <span class="chip chip-info" id="extraction-engine-badge">PyMuPDF + EasyOCR</span>
+            <span class="conf-badge conf-mid" id="overall-conf-badge">Checking...</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="low-conf-banner" class="banner-alert danger" style="display:none;" role="alert">
+        <span class="banner-icon" aria-hidden="true">🚨</span>
+        <div>
+          <strong data-i18n="low_conf_warning">Low-Confidence / Unreadable Values Flagged</strong>
+          <span data-flag-msg>One or more values are blurry or ambiguous. Please review against the original document before confirming.</span>
+        </div>
+      </div>
+
+      <!-- Lab Test Results Review -->
+      <section class="panel mb-3">
+        <div class="panel-head">
+          <div>
+            <h2>1. Extracted Lab Test Results</h2>
+            <p class="panel-sub">Edit any incorrect numbers, units, or reference ranges, then click Confirm. Only confirmed values appear in Health Trends.</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="add-manual-test-row">+ Add Row Manually</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Test Name</th>
+                <th>Value</th>
+                <th>Unit</th>
+                <th>Reference Range</th>
+                <th>Confidence</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="test-results-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Extracted Medicines Review -->
+      <section class="panel mb-3">
+        <div class="panel-head">
+          <div>
+            <h2>2. Extracted Medicines &amp; Dosages</h2>
+            <p class="panel-sub">Never guess a missing dose. Confirm medicine name, dosage, and instructions before adding to My Medicines.</p>
+          </div>
+          <a href="medicines.html" class="btn btn-sm">Open My Medicines</a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Medicine Name</th>
+                <th>Dosage</th>
+                <th>Frequency</th>
+                <th>Instructions</th>
+                <th>Confidence</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="extracted-meds-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Raw OCR Text Viewer -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Raw OCR Extracted Text</h2>
+            <p class="panel-sub">Cross-check the raw text read by PyMuPDF + EasyOCR against your original synthetic document.</p>
+          </div>
+        </div>
+        <pre class="ocr-raw-box" id="ocr-raw-text">Loading OCR text...</pre>
+      </section>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/verification.js"></script>
+</body>
+</html>

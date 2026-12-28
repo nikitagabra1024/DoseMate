@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile, Consent &amp; Admin — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">Account, Privacy &amp; Governance</div>
+          <h1 data-i18n="profile_title">Profile, Language &amp; Consent Controls</h1>
+          <p data-i18n="profile_sub">Manage personal details, emergency contacts, caregiver access, and admin activity logs.</p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-sm" id="export-data-btn">⬇️ Export Data (JSON)</button>
+          <button type="button" class="btn btn-danger btn-sm" id="reset-demo-btn">↺ Reset Demo Data</button>
+        </div>
+      </section>
+
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn is-active" data-profile-tab="personal">Personal Profile</button>
+        <button type="button" class="tab-btn" data-profile-tab="consent">Consent Controls</button>
+        <button type="button" class="tab-btn" data-profile-tab="caregivers">Caregiver Connections</button>
+        <button type="button" class="tab-btn" data-profile-tab="admin">Admin &amp; Audit Logs</button>
+      </div>
+
+      <!-- TAB 1: PERSONAL PROFILE -->
+      <section class="panel tab-pane is-active" data-tab-pane="personal">
+        <form id="profile-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="prof-name">Full Name</label>
+              <input type="text" id="prof-name" required />
+            </div>
+            <div class="field">
+              <label for="prof-email">Email Address</label>
+              <input type="email" id="prof-email" readonly style="background:var(--surface-subtle);" />
+            </div>
+            <div class="field">
+              <label for="prof-phone">Phone Number</label>
+              <input type="tel" id="prof-phone" />
+            </div>
+            <div class="field">
+              <label for="prof-role">Account Role</label>
+              <input type="text" id="prof-role" readonly style="background:var(--surface-subtle);" />
+            </div>
+            <div class="field">
+              <label for="prof-dob">Date of Birth</label>
+              <input type="date" id="prof-dob" />
+            </div>
+            <div class="field">
+              <label for="prof-gender">Gender</label>
+              <select id="prof-gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prof-lang">Preferred Language</label>
+              <select id="prof-lang">
+                <option value="ENGLISH">English</option>
+                <option value="HINDI">हिन्दी (Hindi)</option>
+                <option value="MARATHI">मराठी (Marathi)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prof-tz">Timezone</label>
+              <input type="text" id="prof-tz" value="Asia/Kolkata" />
+            </div>
+            <div class="field">
+              <label for="prof-ec-name">Emergency Contact Name</label>
+              <input type="text" id="prof-ec-name" />
+            </div>
+            <div class="field">
+              <label for="prof-ec-phone">Emergency Contact Phone</label>
+              <input type="tel" id="prof-ec-phone" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prof-address">Address</label>
+            <textarea id="prof-address"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-emerald btn-lg">✓ Save Profile &amp; Language</button>
+        </form>
+
+        <hr style="border:0; border-top:1px solid var(--line); margin:26px 0;" />
+
+        <div>
+          <h3 style="font-size:1.15rem; margin-bottom:8px;">Backend FastAPI Server URL</h3>
+          <p class="text-muted mb-2" style="font-size:0.9rem;">Change this if your Uvicorn server runs on a different host or port (default: <code>http://127.0.0.1:8000</code>).</p>
+          <div class="row">
+            <input type="url" id="api-url-input" class="input" style="max-width:420px;" placeholder="http://127.0.0.1:8000" />
+            <button type="button" class="btn btn-emerald" id="save-api-url-btn">Save &amp; Test Connection</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONSENT CONTROLS -->
+      <section class="panel tab-pane" data-tab-pane="consent">
+        <div class="panel-head">
+          <div>
+            <h2>Privacy &amp; Consent Records</h2>
+            <p class="panel-sub">Matches <code>consent_records</code> table — withdraw or grant consent anytime.</p>
+          </div>
+        </div>
+        <div class="stack" id="consents-list"></div>
+      </section>
+
+      <!-- TAB 3: CAREGIVER CONNECTIONS -->
+      <section class="panel tab-pane" data-tab-pane="caregivers">
+        <div class="panel-head">
+          <div>
+            <h2>Caregiver Access Connections</h2>
+            <p class="panel-sub">Matches <code>caregiver_connections</code> table — only APPROVED caregivers can view patient data.</p>
+          </div>
+        </div>
+        <form id="invite-caregiver-form" class="row mb-3" style="align-items:flex-end;">
+          <div class="field" style="margin:0; flex:1; min-width:260px;">
+            <label for="invite-caregiver-email">Invite a Registered Caregiver by Email</label>
+            <input type="email" id="invite-caregiver-email" placeholder="caregiver@example.com" required />
+          </div>
+          <button type="submit" class="btn btn-emerald">+ Send Invite</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Caregiver</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="connections-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: ADMIN & AUDIT LOGS -->
+      <section class="panel tab-pane" data-tab-pane="admin">
+        <div class="panel-head">
+          <div>
+            <h2>Registered Users</h2>
+            <p class="panel-sub">Matches <code>users</code> table across Patient, Caregiver, and Admin roles.</p>
+          </div>
+        </div>
+        <div class="table-wrap mb-3">
+          <table>
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+
+        <h2 style="font-size:1.25rem; margin-bottom:12px;">Admin Audit Logs</h2>
+        <p class="text-muted mb-2" style="font-size:0.9rem;">Matches <code>admin_audit_logs</code> table for system accountability.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Log ID</th>
+                <th>Action</th>
+                <th>Entity</th>
+                <th>Details</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="admin-audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/profile.js"></script>
+</body>
+</html>

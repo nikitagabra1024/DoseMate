@@ -6,65 +6,119 @@
   <title>Create Account — DoseMate</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
 </head>
-<body>
-  <div class="wrap">
-    <header class="topbar">
-      <a href="index.html" class="brand">
-        <span class="brand-mark">+</span>
-        <span>DoseMate</span>
-      </a>
-      <nav class="topbar-nav">
-        <a href="index.html" class="nav-pill">Dashboard</a>
-        <a href="login.html" class="btn btn-sm">Log in</a>
-      </nav>
-    </header>
+<body class="auth-page">
 
-    <main class="auth-wrap">
-      <div class="auth-panel">
-        <div class="auth-banner">
-          <h1>Create account</h1>
-          <p>Set up your DoseMate health schedule and report workspace.</p>
+  <div class="auth-top-bar">
+    <a href="login.html" class="brand">
+      <span class="brand-mark">+</span>
+      <span>
+        DoseMate
+        <span class="brand-sub" data-i18n="brand_sub">Elderly Health Companion</span>
+      </span>
+    </a>
+    <div class="a11y-group">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn is-active" data-lang-btn="en">English</button>
+        <button type="button" class="seg-btn" data-lang-btn="hi">हिन्दी</button>
+        <button type="button" class="seg-btn" data-lang-btn="mr">मराठी</button>
+      </div>
+      <div class="seg-group" role="group" aria-label="Font size">
+        <button type="button" class="seg-btn" data-font-btn="normal">A</button>
+        <button type="button" class="seg-btn is-active" data-font-btn="large">A+</button>
+        <button type="button" class="seg-btn" data-font-btn="xlarge">A++</button>
+      </div>
+      <span class="api-status" data-api-status>Checking API...</span>
+    </div>
+  </div>
+
+  <main class="split-auth-frame">
+    <section class="split-auth-card">
+
+      <!-- LEFT SIDE: IMAGE & TRUST PANEL -->
+      <aside class="auth-media-side">
+        <img src="img.jpeg" alt="DoseMate medical companion illustration" class="auth-media-img" />
+        <h2 class="auth-media-title">Create Your Personal Health Workspace</h2>
+        <p class="auth-media-text">
+          Every report, extracted test result, medicine schedule, reminder, and trend chart is stored securely in MySQL for your own account.
+        </p>
+        <div class="auth-media-badges">
+          <span class="media-pill">🔒 Private Per-User Data</span>
+          <span class="media-pill">🤝 Caregiver Consent</span>
+          <span class="media-pill">📈 Lab Trends</span>
         </div>
+      </aside>
+
+      <!-- RIGHT SIDE: REGISTRATION FORM -->
+      <div class="auth-form-side" style="padding:32px 44px;">
+        <div class="auth-mode-switch" role="tablist">
+          <a href="login.html" class="auth-mode-link" data-i18n="nav_login">Log in</a>
+          <a href="register.html" class="auth-mode-link is-active" data-i18n="nav_register">Register</a>
+        </div>
+
+        <div class="auth-heading">
+          <h1 data-i18n="register_title">Create Your DoseMate Account</h1>
+        </div>
+        <p class="auth-subtitle" style="margin-bottom:16px;" data-i18n="register_sub">Register as a Patient or Family Caregiver in less than a minute.</p>
 
         <div id="auth-alert" class="auth-alert" role="alert"></div>
 
-        <form id="register-form">
-          <div class="field">
-            <label for="reg-name">Full name</label>
-            <input type="text" id="reg-name" placeholder="Priya Nair" required />
+        <form id="register-form" class="auth-form" style="gap:12px;">
+          <div class="role-picker" role="radiogroup" aria-label="Account type">
+            <label class="role-card is-selected">
+              <input type="radio" name="account_type" value="PATIENT" checked />
+              <strong>👵 Patient Account</strong>
+              <span>Reports &amp; reminders</span>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="account_type" value="CAREGIVER" />
+              <strong>🤝 Family Caregiver</strong>
+              <span>Consent-based monitoring</span>
+            </label>
           </div>
-          <div class="field">
-            <label for="reg-email">Email address</label>
-            <input type="email" id="reg-email" placeholder="priya@example.com" required />
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" minlength="2" maxlength="100" placeholder="Enter your full name" required />
           </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" required />
+          </div>
+
           <div class="field-grid">
-            <div class="field">
-              <label for="reg-phone">Phone</label>
-              <input type="tel" id="reg-phone" placeholder="+91 98765 43210" />
+            <div class="field" style="margin-bottom:0;">
+              <label for="reg-phone">Phone Number</label>
+              <input type="tel" id="reg-phone" maxlength="20" placeholder="e.g. 9876543210" />
             </div>
-            <div class="field">
-              <label for="reg-lang">Language</label>
+            <div class="field" style="margin-bottom:0;">
+              <label for="reg-lang">Preferred Language</label>
               <select id="reg-lang">
-                <option value="en">English</option>
-                <option value="mr">मराठी</option>
-                <option value="hi">हिन्दी</option>
+                <option value="ENGLISH">English</option>
+                <option value="HINDI">हिन्दी (Hindi)</option>
+                <option value="MARATHI">मराठी (Marathi)</option>
               </select>
             </div>
           </div>
-          <div class="field">
-            <label for="reg-password">Password</label>
-            <input type="password" id="reg-password" minlength="6" placeholder="At least 6 characters" required />
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="reg-password">Password (minimum 8 characters)</label>
+            <input type="password" id="reg-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required />
           </div>
-          <button type="submit" class="btn btn-emerald auth-submit">Create account</button>
+
+          <button type="submit" class="auth-submit-btn" data-i18n="nav_register">Create Account</button>
         </form>
 
-        <div class="auth-foot">
-          Already have an account? <a href="login.html">Log in</a>
-        </div>
+        <p class="auth-foot">
+          <span data-i18n="already_account">Already have an account?</span>
+          <a href="login.html" data-i18n="nav_login">Log in</a>
+        </p>
       </div>
-    </main>
-  </div>
+
+    </section>
+  </main>
 
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>

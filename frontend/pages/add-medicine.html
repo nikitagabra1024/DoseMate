@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Medicine — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/medicines.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">Manual Confirmation</div>
+          <h1>Add a Confirmed Medicine</h1>
+          <p>Enter the exact medicine name, dose, and time slot from your prescription. Reminders are created only after your confirmation.</p>
+        </div>
+        <a href="medicines.html" class="btn">← Back to Medicines</a>
+      </section>
+
+      <section class="panel" style="max-width:860px; margin:0 auto;">
+        <form id="add-medicine-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="med-name">Medicine Name *</label>
+              <input type="text" id="med-name" placeholder="e.g. Paracetamol (Synthetic)" required />
+            </div>
+            <div class="field">
+              <label for="med-form">Medicine Form</label>
+              <select id="med-form">
+                <option value="Tablet">Tablet</option>
+                <option value="Capsule">Capsule</option>
+                <option value="Syrup">Syrup / Liquid</option>
+                <option value="Drops">Drops</option>
+                <option value="Injection">Injection</option>
+                <option value="Inhaler">Inhaler</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="med-dosage">Confirmed Dosage *</label>
+              <input type="text" id="med-dosage" placeholder="e.g. 500 mg" required />
+            </div>
+            <div class="field">
+              <label for="med-frequency">Frequency</label>
+              <select id="med-frequency">
+                <option value="Once daily">Once daily</option>
+                <option value="Twice daily">Twice daily</option>
+                <option value="Thrice daily">Thrice daily</option>
+                <option value="Once weekly">Once weekly</option>
+                <option value="Every night">Every night</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Choose Time Slot</label>
+            <div class="slot-selector">
+              <label class="slot-option is-selected">
+                <input type="radio" name="time_of_day" value="MORNING" checked />
+                <span class="slot-emoji">🌅</span> Morning
+              </label>
+              <label class="slot-option">
+                <input type="radio" name="time_of_day" value="AFTERNOON" />
+                <span class="slot-emoji">☀️</span> Afternoon
+              </label>
+              <label class="slot-option">
+                <input type="radio" name="time_of_day" value="NIGHT" />
+                <span class="slot-emoji">🌙</span> Night
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="med-time">Scheduled Time *</label>
+              <input type="time" id="med-time" value="08:00" required />
+            </div>
+            <div class="field">
+              <label for="med-start-date">Start Date *</label>
+              <input type="date" id="med-start-date" required />
+            </div>
+            <div class="field">
+              <label for="med-end-date">End Date (optional)</label>
+              <input type="date" id="med-end-date" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="med-instructions">Instructions (e.g. Before/After food)</label>
+            <textarea id="med-instructions" placeholder="e.g. Take after breakfast with warm water"></textarea>
+          </div>
+
+          <div class="stack mb-3">
+            <label class="check-card">
+              <input type="checkbox" id="med-auto-reminders" checked />
+              <div>
+                <strong>Automatically generate reminders for the next 7 days</strong>
+                <div class="text-muted" style="font-size:0.86rem;">Duplicate reminders for the same time slot are automatically prevented.</div>
+              </div>
+            </label>
+            <label class="check-card">
+              <input type="checkbox" id="med-confirm-check" required />
+              <div>
+                <strong>I confirm the medicine name, dose, and timing above</strong>
+                <div class="text-muted" style="font-size:0.86rem;">Checked against my prescription or doctor's advice.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="row">
+            <button type="submit" class="btn btn-emerald btn-lg">✓ Confirm &amp; Save Medicine</button>
+            <a href="medicines.html" class="btn btn-lg">Cancel</a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/medicines.js"></script>
+</body>
+</html>

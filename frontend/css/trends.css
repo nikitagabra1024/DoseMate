@@ -1,0 +1,85 @@
+/* =====================================================================
+   DoseMate Health Analytics & Trends v2
+   ===================================================================== */
+
+.trends-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; align-items: start; }
+.metric-list { display: grid; gap: 8px; max-height: 680px; overflow-y: auto; padding-right: 4px; }
+
+.metric-btn {
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: all 0.18s var(--ease);
+}
+.metric-btn:hover { border-color: var(--emerald); background: #fff; transform: translateX(3px); }
+.metric-btn.is-active {
+  border-color: transparent;
+  background: linear-gradient(135deg, #0d2b24, #106a54);
+  color: #fff;
+  box-shadow: var(--shadow-emerald);
+}
+.metric-btn.is-active .metric-meta, .metric-btn.is-active .metric-val { color: #e2f5ef; }
+.metric-name { font-weight: 700; font-size: 0.92rem; }
+.metric-meta { font-size: 0.76rem; color: var(--muted); }
+.metric-val { font-family: var(--font-display); font-weight: 800; font-size: 1rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0 22px; }
+.chart-stat {
+  background: linear-gradient(180deg, #fafdfc, #f1f7f5);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.chart-stat-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.chart-stat-val { font-family: var(--font-display); font-size: 1.38rem; font-weight: 800; margin-top: 4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.svg-chart-wrap {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, #ffffff, #f6fbf9);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  overflow-x: auto;
+}
+.svg-chart-wrap svg { width: 100%; height: auto; min-width: 520px; display: block; }
+.svg-chart-wrap svg path[fill="none"] {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 0;
+  animation: drawLine 0.9s var(--ease) both;
+}
+
+.chart-tooltip {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  background: #0d2620;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  z-index: 20;
+  white-space: nowrap;
+}
+
+.chart-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+.legend-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.legend-band { display: inline-block; width: 18px; height: 10px; background: rgba(15, 118, 92, 0.14); border: 1px solid rgba(15, 118, 92, 0.35); border-radius: 3px; margin-right: 6px; vertical-align: middle; }

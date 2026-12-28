@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicine Reminders — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/reminders.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">Elderly-First Daily Routine</div>
+          <h1 data-i18n="reminders_title">Medicine Reminders</h1>
+          <p data-i18n="reminders_sub">Tap the large button after taking your medicine. Grouped by Morning, Afternoon, and Night.</p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-voice btn-lg" id="speak-reminders-btn">
+            <span aria-hidden="true">🔊</span>
+            <span data-speak-label data-i18n="read_aloud">Read Aloud</span>
+          </button>
+          <button type="button" class="btn btn-emerald btn-lg" id="generate-today-btn">+ Generate Next 7 Days</button>
+        </div>
+      </section>
+
+      <section class="reminder-summary-bar">
+        <div class="r-stat">
+          <div id="stat-total" class="r-stat-num">0</div>
+          <div class="r-stat-label">Scheduled Today</div>
+        </div>
+        <div class="r-stat">
+          <div id="stat-taken" class="r-stat-num text-emerald">0</div>
+          <div class="r-stat-label" data-i18n="taken">Taken</div>
+        </div>
+        <div class="r-stat">
+          <div id="stat-pending" class="r-stat-num text-amber">0</div>
+          <div class="r-stat-label" data-i18n="pending">Pending / Snoozed</div>
+        </div>
+        <div class="r-stat">
+          <div id="stat-missed" class="r-stat-num text-red">0</div>
+          <div class="r-stat-label">Missed (Recent)</div>
+        </div>
+      </section>
+
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn is-active" data-rem-tab="today">Today's Slots</button>
+        <button type="button" class="tab-btn" data-rem-tab="upcoming">Upcoming</button>
+        <button type="button" class="tab-btn" data-rem-tab="history">Reminder History</button>
+      </div>
+
+      <div id="reminders-container"></div>
+
+      <div class="notification-banner">
+        <div>
+          <strong>🔔 Automatic Email &amp; SMS Alerts (10 min before each dose):</strong>
+          <span id="notif-status-text">Manage your Email &amp; SMS alert switches in the Notifications tab.</span>
+        </div>
+        <div class="row">
+          <a href="notifications.html" class="btn btn-emerald btn-sm">Open Notifications</a>
+          <button type="button" class="btn btn-sm" id="enable-notif-btn">🔔 Browser Alerts</button>
+          <button type="button" class="btn btn-sm" id="test-alarm-btn">▶ Test Alarm</button>
+        </div>
+      </div>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/reminders.js"></script>
+</body>
+</html>

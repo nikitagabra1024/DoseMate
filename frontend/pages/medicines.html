@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Medicines &amp; Schedules — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/medicines.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">Confirmed Medicines Only</div>
+          <h1 data-i18n="medicines_title">My Medicines &amp; Schedules</h1>
+          <p data-i18n="medicines_sub">Only medicines confirmed by you or your caregiver appear here.</p>
+        </div>
+        <div class="row">
+          <a href="add-medicine.html" class="btn btn-emerald btn-lg" data-i18n="add_medicine_btn">+ Add Medicine</a>
+          <a href="notifications.html" class="btn btn-lg">🔔 Want Reminders?</a>
+        </div>
+      </section>
+
+      <section class="panel mb-3" id="extracted-meds-panel" style="display:none; border-color:var(--amber-border); background:#fffdf6;">
+        <div class="panel-head">
+          <div>
+            <h2>Medicines Extracted From Your Reports</h2>
+            <p class="panel-sub">Review and confirm these medicines before adding them to your active schedule. Nothing is auto-scheduled without your confirmation.</p>
+          </div>
+          <a href="verify-report.html" class="btn btn-sm">Open Verification Screen</a>
+        </div>
+        <div class="med-grid" id="extracted-medicines-grid"></div>
+      </section>
+
+      <div class="row-between mb-3">
+        <h2 class="section-title">My Confirmed Medicines</h2>
+        <select id="med-status-filter" class="select" style="width:auto; min-width:190px;" aria-label="Filter medicines by status">
+          <option value="ALL">All Statuses</option>
+          <option value="ACTIVE">Active Only</option>
+          <option value="PAUSED">Paused</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="STOPPED">Stopped</option>
+        </select>
+      </div>
+
+      <section class="med-grid" id="medicines-grid"></section>
+    </main>
+
+    <!-- Add Schedule Modal (connected to POST /medicines/{id}/schedules) -->
+    <div class="modal-overlay" id="schedule-modal" role="dialog" aria-modal="true" aria-labelledby="sch-modal-title">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3 id="sch-modal-title">Add Medicine Schedule</h3>
+          <button type="button" class="btn btn-sm" id="close-schedule-modal" aria-label="Close modal">✕</button>
+        </div>
+
+        <form id="schedule-form">
+          <input type="hidden" id="sch-medicine-id" />
+
+          <div class="field">
+            <label>Time of Day Slot</label>
+            <div class="slot-selector">
+              <label class="slot-option is-selected">
+                <input type="radio" name="sch_time_of_day" value="MORNING" checked />
+                <span class="slot-emoji">🌅</span> Morning
+              </label>
+              <label class="slot-option">
+                <input type="radio" name="sch_time_of_day" value="AFTERNOON" />
+                <span class="slot-emoji">☀️</span> Afternoon
+              </label>
+              <label class="slot-option">
+                <input type="radio" name="sch_time_of_day" value="NIGHT" />
+                <span class="slot-emoji">🌙</span> Night
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="sch-dosage">Confirmed Dosage</label>
+              <input type="text" id="sch-dosage" placeholder="e.g. 500 mg" required />
+            </div>
+            <div class="field">
+              <label for="sch-frequency">Frequency</label>
+              <select id="sch-frequency">
+                <option value="Once daily">Once daily</option>
+                <option value="Twice daily">Twice daily</option>
+                <option value="Thrice daily">Thrice daily</option>
+                <option value="Once weekly">Once weekly</option>
+                <option value="Before meals">Before meals</option>
+                <option value="After meals">After meals</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="sch-time">Time</label>
+              <input type="time" id="sch-time" value="08:00" required />
+            </div>
+            <div class="field">
+              <label for="sch-start-date">Start Date</label>
+              <input type="date" id="sch-start-date" required />
+            </div>
+            <div class="field">
+              <label for="sch-end-date">End Date (optional)</label>
+              <input type="date" id="sch-end-date" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-emerald btn-lg" style="width:100%;">✓ Save Schedule</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/medicines.js"></script>
+</body>
+</html>

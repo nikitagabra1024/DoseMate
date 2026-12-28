@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow" id="notif-eyebrow">Automatic Alerts</div>
+          <h1 id="notif-page-heading" data-i18n="nav_notifications">Notifications</h1>
+          <p id="notif-page-sub">Turn on Email or SMS reminders below. DoseMate will automatically alert you <strong>10 minutes before</strong> each scheduled medicine time.</p>
+        </div>
+        <a href="reminders.html" class="btn btn-lg">⏰ <span data-i18n="nav_reminders">Reminders</span></a>
+      </section>
+
+      <div class="banner-alert success" id="notif-timing-banner">
+        <span class="banner-icon" aria-hidden="true">🔔</span>
+        <div>
+          <strong id="notif-rule-title">Sent Automatically 10 Minutes Before Each Medicine</strong>
+          <span id="notif-rule-body">No need to click anything each day. Simply keep the switches below ON and we'll notify you on time — even when DoseMate is closed.</span>
+        </div>
+      </div>
+
+      <section class="panel mb-3">
+        <div class="panel-head">
+          <div>
+            <h2 id="notif-pref-title">Notification Preferences</h2>
+            <p class="panel-sub" id="notif-pref-sub">Choose how you would like to receive your medicine reminders.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="consent-row">
+            <div>
+              <strong id="lbl-email-toggle" style="font-size:1.08rem;">✉️ Enable Email Notifications</strong>
+              <div class="text-muted" id="notif-email-display" style="font-size:0.9rem; margin-top:2px;">Reminders will be sent to your registered email address 10 minutes before each dose.</div>
+            </div>
+            <label class="toggle-switch" aria-label="Enable Email Notifications">
+              <input type="checkbox" id="toggle-email-notif" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="consent-row">
+            <div>
+              <strong id="lbl-sms-toggle" style="font-size:1.08rem;">📩 Enable SMS Notifications</strong>
+              <div class="text-muted" id="notif-sms-display" style="font-size:0.9rem; margin-top:2px;">Reminders will be sent as an SMS to your saved mobile number 10 minutes before each dose.</div>
+            </div>
+            <label class="toggle-switch" aria-label="Enable SMS Notifications">
+              <input type="checkbox" id="toggle-sms-notif" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--line); margin:22px 0;" />
+
+        <form id="notif-phone-form" class="row" style="align-items:flex-end; gap:12px;">
+          <div class="field" style="margin:0; flex:1; max-width:340px;">
+            <label for="notif-phone-input" id="lbl-phone-field">Mobile Number for SMS Alerts</label>
+            <input type="tel" id="notif-phone-input" placeholder="e.g. 9876543210" />
+          </div>
+          <button type="submit" class="btn btn-emerald" id="save-notif-phone-btn">Save Number</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="upcoming-alerts-title">Upcoming Automatic Alerts (Today)</h2>
+            <p class="panel-sub" id="upcoming-alerts-sub">Exact times when Email &amp; SMS alerts will be sent for your scheduled medicines.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="th-med">Medicine</th>
+                <th id="th-dose">Dosage</th>
+                <th id="th-sched-time">Scheduled Time</th>
+                <th id="th-alert-time">Alert Time (10 min prior)</th>
+                <th id="th-alert-status">Status</th>
+              </tr>
+            </thead>
+            <tbody id="notif-schedule-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/notifications.js"></script>
+</body>
+</html>

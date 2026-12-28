@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plain-Language Report Summary — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/reports.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <nav class="workflow-stepper no-print" aria-label="Report workflow">
+        <a href="upload-report.html" class="wf-step is-done">✓ Upload Report</a>
+        <a href="verify-report.html" class="wf-step is-done">✓ Verify Test Results</a>
+        <a href="report-explanation.html" class="wf-step is-active">3. AI Summary</a>
+      </nav>
+      <section class="page-banner no-print">
+        <div>
+          <div class="eyebrow">Step 3 of 3 &bull; Multilingual &amp; Voice Read-Aloud</div>
+          <h1 data-i18n="explain_title">Plain-Language Report Summary</h1>
+          <p data-i18n="explain_sub">Simple explanations in English, Hindi, or Marathi — never a diagnosis or dose-change advice.</p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-voice btn-lg" id="speak-explanation-btn">
+            <span aria-hidden="true">🔊</span>
+            <span data-speak-label data-i18n="read_aloud">Read Aloud</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="panel mb-3 no-print">
+        <div class="row-between">
+          <div class="field" style="margin:0; flex:1; min-width:240px;">
+            <label for="explain-report-select">Choose Report</label>
+            <select id="explain-report-select"></select>
+          </div>
+          <div>
+            <div class="a11y-label mb-1">Summary Language</div>
+            <div class="lang-tabs" role="tablist" aria-label="Explanation language">
+              <button type="button" class="lang-tab is-active" data-explain-lang="en">English</button>
+              <button type="button" class="lang-tab" data-explain-lang="hi">हिन्दी (Hindi)</button>
+              <button type="button" class="lang-tab" data-explain-lang="mr">मराठी (Marathi)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="urgent-alert-banner" class="banner-alert warning" style="display:none;" role="alert">
+        <span class="banner-icon" aria-hidden="true">🩺</span>
+        <div>
+          <strong id="urgent-banner-title">Values Outside Listed Reference Range</strong>
+          <span id="urgent-banner-body">One or more results appear above or below the listed reference range. Please consult your doctor for medical interpretation — do not change any medicine dose yourself.</span>
+        </div>
+      </div>
+
+      <div class="explanation-grid">
+        <section>
+          <div class="summary-hero">
+            <div class="row-between" style="align-items:center; gap:12px;">
+              <h2 id="summary-heading">Simple Summary of Your Report</h2>
+              <button type="button" class="btn btn-voice no-print" id="speak-summary-inline-btn">
+                <span aria-hidden="true">🔊</span>
+                <span data-speak-label data-i18n="listen_summary">Listen to AI Summary</span>
+              </button>
+            </div>
+            <p id="summary-body">Loading explanation...</p>
+          </div>
+
+          <h2 class="section-title mb-2" id="individual-tests-heading">Individual Test Explanations</h2>
+          <div class="finding-list" id="findings-list"></div>
+
+          <div class="disclaimer-box">
+            <strong id="safety-note-label">⚠️ Important Safety Note:</strong>
+            <span id="summary-safety-note">This is a simplified description, not a diagnosis. Discuss the results with your doctor.</span>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="questions-card-title" data-i18n="questions_title">Questions to Ask Your Doctor</h2>
+              <p class="panel-sub" id="questions-card-sub">Auto-generated checklist for your next visit</p>
+            </div>
+          </div>
+          <ul class="question-list" id="doctor-questions-list"></ul>
+          <div class="row mt-3 no-print">
+            <button type="button" class="btn btn-emerald" id="copy-questions-btn">📋 <span data-i18n="copy_questions">Copy List</span></button>
+            <button type="button" class="btn" id="print-questions-btn">🖨️ <span data-i18n="print_questions">Print Questions</span></button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/explanation.js"></script>
+</body>
+</html>

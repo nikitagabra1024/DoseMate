@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report History — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/reports.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">All Documents</div>
+          <h1 data-i18n="history_title">Medical Report History</h1>
+          <p data-i18n="history_sub">View all uploaded reports, processing status, extracted values, and plain-language explanations.</p>
+        </div>
+        <a href="upload-report.html" class="btn btn-emerald btn-lg" data-i18n="upload_report_cta">+ Upload New Report</a>
+      </section>
+
+      <section class="panel">
+        <div class="filter-bar">
+          <input type="search" id="filter-search" placeholder="Search by file name or report ID..." aria-label="Search reports" />
+          <select id="filter-type" aria-label="Filter by report type">
+            <option value="ALL">All Types</option>
+            <option value="LAB_REPORT">Lab Reports</option>
+            <option value="PRESCRIPTION">Prescriptions</option>
+            <option value="OTHER">Other</option>
+          </select>
+          <select id="filter-status" aria-label="Filter by processing status">
+            <option value="ALL">All Statuses</option>
+            <option value="NEEDS_REVIEW">Needs Review</option>
+            <option value="VERIFIED">Verified</option>
+            <option value="UPLOADED">Uploaded</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="FAILED">Failed</option>
+          </select>
+        </div>
+
+        <p id="history-count" class="text-muted mb-2" style="font-size:0.9rem;">Loading reports...</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Document</th>
+                <th>Report Type</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reports-history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/reports.js"></script>
+</body>
+</html>

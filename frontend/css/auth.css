@@ -1,375 +1,299 @@
-
-/* =========================================
-   DOSEMATE AUTHENTICATION
-========================================= */
+/* =====================================================================
+   DoseMate Two-Sided Authentication Layout (Login & Registration)
+   LEFT side: Medical illustration (img.jpeg) & calm healthcare branding
+   RIGHT side: Clean, spacious elderly-friendly form section
+   ===================================================================== */
 
 .auth-alert {
   display: none;
   width: 100%;
   margin-bottom: 16px;
-  padding: 11px 14px;
-  border-radius: 7px;
-  font-size: 13px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  border: 1.5px solid transparent;
 }
-
 .auth-alert.alert-error {
   display: block;
-  color: #a32121;
-  background: #fce8e8;
+  color: #991b1b;
+  background: #fde8e8;
+  border-color: #f3b8b8;
 }
-
 .auth-alert.alert-success {
   display: block;
-  color: #176b37;
-  background: #e4f5e9;
+  color: #0c5745;
+  background: #e6f4ed;
+  border-color: #a9d9c2;
 }
-
 .auth-alert.alert-info {
   display: block;
-  color: #225d72;
-  background: #e7f3f7;
+  color: #1e40af;
+  background: #e8f1fb;
+  border-color: #bfd6f2;
 }
 
-/* =========================================
-   LOGIN PAGE
-========================================= */
-
-.login-page {
+.auth-page {
   min-height: 100vh;
-  margin: 0;
-  padding: 36px 22px;
+  padding: 20px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #f1f1f1;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #202629;
+  background: linear-gradient(135deg, #ebf6f0 0%, #f5f9f7 55%, #e2f2ea 100%);
 }
 
-.login-frame {
+.auth-top-bar {
   width: 100%;
-  max-width: 1050px;
-  min-height: 570px;
-  padding: 38px 20px 20px;
-  background: #263238;
-  border-radius: 13px;
-  box-shadow: 0 5px 14px rgba(0,0,0,.12);
+  max-width: 1140px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
-.login-card {
+/* Outer frame wrapping both sides */
+.split-auth-frame {
   width: 100%;
-  min-height: 510px;
+  max-width: 1140px;
+  padding: 12px;
+  background: #12332a;
+  border-radius: 26px;
+  box-shadow: 0 22px 48px rgba(13, 34, 28, 0.16);
+}
+
+.split-auth-card {
+  width: 100%;
+  min-height: 590px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 0.95fr 1.05fr;
   overflow: hidden;
-  background: #fff;
-  border-radius: 8px;
+  background: #ffffff;
+  border-radius: 18px;
 }
 
-.login-form-section {
-  min-width: 0;
+/* LEFT SIDE: Image / Illustration Panel */
+.auth-media-side {
+  background: linear-gradient(160deg, #dcf5e8 0%, #c6ebd8 100%);
+  border-right: 1px solid #b5e0cb;
+  padding: 32px 28px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  padding: 45px 55px;
-  background: #fff;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
 }
 
-.login-heading {
+.auth-media-img {
+  width: 100%;
+  max-width: 400px;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 8px;
+  box-shadow: 0 10px 26px rgba(15, 104, 83, 0.12);
+}
+
+.auth-media-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #0b3d30;
+  line-height: 1.25;
+}
+
+.auth-media-text {
+  font-size: 0.95rem;
+  color: #1c4d3f;
+  max-width: 390px;
+  line-height: 1.5;
+}
+
+.auth-media-badges {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 9px;
-  margin-bottom: 25px;
+  gap: 8px;
 }
-
-.login-heading h1 {
-  margin: 0;
-  color: #202629;
-  font-size: 28px;
+.media-pill {
+  background: rgba(255, 255, 255, 0.85);
+  color: #0c5745;
+  border: 1px solid #a9d9c2;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: -.8px;
 }
 
-.stethoscope-icon {
-  width: 39px;
-  height: 39px;
-  flex-shrink: 0;
-  color: #202629;
-}
-
-.login-form {
-  width: 100%;
-  max-width: 310px;
+/* RIGHT SIDE: Form Section */
+.auth-form-side {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  justify-content: center;
+  padding: 40px 48px;
+  background: #ffffff;
 }
 
-.login-input-wrap {
-  width: 100%;
-  height: 42px;
+.auth-mode-switch {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 24px;
+  align-self: flex-start;
+}
+.auth-mode-link {
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.auth-mode-link.is-active {
+  background: var(--emerald);
+  color: #fff;
+}
+
+.auth-heading {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 0 11px;
-  border: 1px solid #a9abad;
-  border-radius: 5px;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.auth-heading h1 {
+  color: var(--ink);
+  font-size: 1.95rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.stethoscope-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  color: var(--emerald);
+}
+
+.auth-subtitle {
+  color: var(--muted);
+  font-size: 0.98rem;
+  margin-bottom: 22px;
+}
+
+.auth-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.input-icon-wrap {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fbfdfc;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input-icon-wrap:focus-within {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(15, 104, 83, 0.16);
   background: #fff;
 }
-
-.login-input-wrap:focus-within {
-  border-color: #39985c;
-  box-shadow: 0 0 0 2px rgba(57,152,92,.12);
-}
-
-.login-input-wrap svg {
-  width: 16px;
-  height: 16px;
+.input-icon-wrap svg {
+  width: 21px;
+  height: 21px;
   flex-shrink: 0;
-  color: #555b5d;
+  color: var(--muted);
 }
-
-.login-input-wrap input {
+.input-icon-wrap input {
   width: 100%;
   min-width: 0;
-  height: 100%;
-  padding: 0;
+  height: 48px;
   border: none;
   outline: none;
   background: transparent;
-  color: #25292b;
-  font-family: inherit;
-  font-size: 13px;
-}
-
-.login-input-wrap input::placeholder {
-  color: #747779;
-  opacity: 1;
-}
-
-.login-button {
-  width: 100%;
-  height: 42px;
-  margin-top: 10px;
-  border: none;
-  border-radius: 5px;
-  background: #39985c;
-  color: #fff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background .2s ease;
-}
-
-.login-button:hover {
-  background: #2f814e;
-}
-
-.login-button:disabled {
-  opacity: .65;
-  cursor: not-allowed;
-}
-
-.login-register-text {
-  margin-top: 17px;
-  color: #45494a;
-  font-size: 12px;
-  text-align: center;
-}
-
-.login-register-text a {
-  color: #328b52;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.login-register-text a:hover {
-  text-decoration: underline;
-}
-
-/* DOCTOR IMAGE */
-
-.login-illustration-section {
-  min-width: 0;
-  min-height: 490px;
-  margin: 9px 9px 9px 0;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #dff6e8;
-  border: 1px solid #c9e9d5;
-  border-radius: 13px;
-}
-
-.doctor-illustration {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 490px;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: center;
-}
-
-/* =========================================
-   REGISTRATION PAGE
-========================================= */
-
-.auth-wrap {
-  width: 100%;
-  max-width: 720px;
-  margin: 30px auto;
-  padding: 16px;
-  background: #263238;
-  border-radius: 14px;
-}
-
-.auth-panel {
-  padding: 46px 55px;
-  background: #fff;
-  border-radius: 9px;
-}
-
-.auth-banner {
-  margin-bottom: 28px;
-}
-
-.auth-banner h1 {
-  color: #0f241e;
-  font-size: clamp(28px,4vw,36px);
-  font-weight: 750;
-  letter-spacing: -1px;
-  margin-bottom: 10px;
-}
-
-.auth-banner p {
-  color: #5c7069;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-#register-form {
-  width: 100%;
-}
-
-.field {
-  width: 100%;
-  margin-bottom: 19px;
-}
-
-.field label {
-  display: block;
-  color: #263b33;
-  font-size: 13px;
-  font-weight: 650;
-  margin-bottom: 8px;
-}
-
-.field input,
-.field select {
-  display: block;
-  width: 100%;
-  min-height: 45px;
-  padding: 11px 13px;
-  border: 1px solid #d5e2da;
-  border-radius: 7px;
-  background: #fbfdfc;
-  color: #172a22;
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-}
-
-.field input:focus,
-.field select:focus {
-  border-color: #39985c;
-  box-shadow: 0 0 0 3px rgba(57,152,92,.12);
+  color: var(--ink);
+  font-size: 1rem;
 }
 
 .field-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
 }
 
-.auth-submit {
-  width: 100%;
-  min-height: 47px;
-  margin-top: 8px;
-  border: 0;
-  border-radius: 7px;
-  background: #39985c;
-  color: white;
-  font-size: 15px;
-  font-weight: 650;
+.role-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.role-card {
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 12px 14px;
   cursor: pointer;
+  background: var(--surface);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
+.role-card input { display: none; }
+.role-card.is-selected {
+  border-color: var(--emerald);
+  background: var(--mint-soft);
+}
+.role-card strong { display: block; font-size: 0.96rem; color: var(--ink); }
+.role-card span { font-size: 0.8rem; color: var(--muted); }
 
-.auth-submit:hover {
-  background: #2f814e;
+.auth-submit-btn {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 12px;
+  background: var(--emerald);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
+.auth-submit-btn:hover { background: var(--emerald-hover); }
+.auth-submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
 .auth-foot {
-  margin-top: 22px;
+  margin-top: 18px;
   text-align: center;
-  color: #5c7069;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
-
 .auth-foot a {
-  color: #328b52;
-  font-weight: 700;
+  color: var(--emerald-text);
+  font-weight: 800;
+}
+.auth-foot a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .split-auth-card { grid-template-columns: 1fr; }
+  .auth-media-side {
+    border-right: 0;
+    border-bottom: 1px solid #b5e0cb;
+    padding: 24px 20px;
+  }
+  .auth-media-img { max-height: 240px; }
+  .auth-form-side { padding: 30px 24px; }
 }
 
-/* =========================================
-   RESPONSIVE
-========================================= */
-
-@media (max-width: 700px) {
-  .login-page {
-    padding: 20px 14px;
-  }
-
-  .login-frame {
-    min-height: auto;
-    padding: 15px;
-  }
-
-  .login-card {
-    grid-template-columns: 1fr;
-  }
-
-  .login-form-section {
-    padding: 48px 25px;
-  }
-
-  .login-illustration-section {
-    min-height: 300px;
-    margin: 0 10px 10px;
-  }
-
-  .doctor-illustration {
-    min-height: 280px;
-    max-height: 360px;
-  }
-
-  .auth-panel {
-    padding: 35px 25px;
-  }
-}
-
-@media (max-width: 480px) {
-  .field-grid {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .login-form-section,
-  .auth-panel {
-    padding: 30px 19px;
-  }
+@media (max-width: 540px) {
+  .field-grid, .role-picker { grid-template-columns: 1fr; }
+  .auth-page { padding: 12px; }
+  .auth-form-side { padding: 24px 18px; }
 }

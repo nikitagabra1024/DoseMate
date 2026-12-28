@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Trends (14 Lab Metrics) — DoseMate</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/trends.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div id="app-shell-header"></div>
+
+    <main id="main-content">
+      <section class="page-banner">
+        <div>
+          <div class="eyebrow">Confirmed Test Results Only</div>
+          <h1 data-i18n="trends_title">Health Trends Over Time</h1>
+          <p data-i18n="trends_sub">Track 14 lab metrics across multiple confirmed reports. Only verified values are plotted.</p>
+        </div>
+        <span class="chip chip-verified" id="metrics-count-badge" style="font-size:0.95rem; padding:8px 16px;">14 Confirmed Metrics</span>
+      </section>
+
+      <div class="trends-layout">
+        <aside class="panel" style="padding:18px;">
+          <h2 style="font-size:1.1rem; margin-bottom:12px;">Choose Lab Metric</h2>
+          <div class="metric-list" id="metric-selector-list"></div>
+        </aside>
+
+        <section class="chart-card">
+          <div class="row-between">
+            <div>
+              <h2 id="chart-metric-title" style="font-size:1.55rem; font-weight:800;">Hemoglobin</h2>
+              <p id="chart-metric-sub" class="text-muted">—</p>
+            </div>
+            <a href="report-explanation.html" class="btn btn-sm btn-voice">🔊 Read Summary</a>
+          </div>
+
+          <div class="chart-stats">
+            <div class="chart-stat">
+              <div class="chart-stat-label">Latest Reading</div>
+              <div class="chart-stat-val" id="cs-latest">—</div>
+            </div>
+            <div class="chart-stat">
+              <div class="chart-stat-label">Previous Reading</div>
+              <div class="chart-stat-val" id="cs-previous">—</div>
+            </div>
+            <div class="chart-stat">
+              <div class="chart-stat-label">Change</div>
+              <div class="chart-stat-val" id="cs-change">—</div>
+            </div>
+            <div class="chart-stat">
+              <div class="chart-stat-label">Range Status</div>
+              <div class="chart-stat-val" id="cs-status" style="font-size:1rem;">—</div>
+            </div>
+          </div>
+
+          <div class="svg-chart-wrap">
+            <div id="svg-chart-host"></div>
+            <div id="chart-tooltip" class="chart-tooltip"></div>
+          </div>
+
+          <div class="chart-legend">
+            <span><span class="legend-band"></span>Reference Range</span>
+            <span><span class="legend-dot" style="background:#0f6853;"></span>In Range</span>
+            <span><span class="legend-dot" style="background:#d97706;"></span>Outside Range (Consult Doctor)</span>
+          </div>
+
+          <h3 class="mt-3 mb-2" style="font-size:1.15rem;">Historical Confirmed Values</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Report Date</th>
+                  <th>Report ID</th>
+                  <th>Recorded Value</th>
+                  <th>Reference Range</th>
+                  <th>Comparison</th>
+                  <th>Verification</th>
+                </tr>
+              </thead>
+              <tbody id="trend-history-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div id="app-shell-footer"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/trends.js"></script>
+</body>
+</html>
