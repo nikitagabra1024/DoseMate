@@ -1,0 +1,440 @@
+
+from fastapi import FastAPI, Depends, UploadFile, File, Form, HTTPException
+from sqlalchemy.orm import Session
+from services.medicine_service import add_confirmed_medicine
+from sqlalchemy import text
+from services.test_result_service import save_test_results
+from database import get_db
+from services.reminder_service import generate_reminders
+from models import User
+from schemas import UserRegister, UserLogin
+from services.medicine_extraction_service import (
+    save_extracted_medicines,
+    get_extracted_medicines
+)
+from schemas import TestResultVerification
+from schemas import ExtractedMedicineVerification
+from schemas import MedicineScheduleCreate
+
+from services.medicine_schedule_service import (
+    create_medicine_schedule,
+    get_medicine_schedules
+)
+
+from services.medicine_schedule_service import create_medicine_schedule
+
+from services.medicine_extraction_service import (
+    save_extracted_medicines,
+    get_extracted_medicines,
+    verify_extracted_medicine
+)
+
+
+from services.verification_service import verify_test_result
+
+from services.auth_service import register_user, login_user
+
+from services.report_service import (
+    upload_report,
+    get_patient_reports
+)
+
+from services.report_processing_service import (
+    process_medical_report,
+    get_extracted_report_data,
+    get_report_test_results
+)
+
+
+app = FastAPI(title="DoseMate API")
+
+
+# HOME
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to DoseMate API"
+    }
+
+
+# TEST DATABASE CONNECTION
+@app.get("/test-db")
+def test_database(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+
+        return {
+            "status": "success",
+            "message": "FastAPI connected to MySQL successfully!"
+        }
+
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": str(e)
+        }
+
+
+# USER REGISTRATION
+@app.post("/auth/register")
+def register(
+    user_data: UserRegister,
+    db: Session = Depends(get_db)
+):
+    result = register_user(user_data, db)
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=409,
+            detail=result["message"]
+        )
+
+    return result
+
+
+# USER LOGIN
+@app.post("/auth/login")
+def login(
+    user_data: UserLogin,
+    db: Session = Depends(get_db)
+):
+    result = login_user(user_data, db)
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=401,
+            detail=result["message"]
+        )
+
+    return result
+
+
+# UPLOAD MEDICAL REPORT
+@app.post("/reports/upload")
+def upload_medical_report(
+    file: UploadFile = File(...),
+    patient_id: int = Form(...),
+    uploaded_by: int = Form(...),
+    report_type: str = Form(...),
+    db: Session = Depends(get_db)
+):
+
+    if report_type not in ["LAB_REPORT", "PRESCRIPTION", "OTHER"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid report type"
+        )
+
+    report = upload_report(
+        file=file,
+        patient_id=patient_id,
+        uploaded_by=uploaded_by,
+        report_type=report_type,
+        db=db
+    )
+
+    return {
+        "report_id": report.report_id,
+        "patient_id": report.patient_id,
+        "uploaded_by": report.uploaded_by,
+        "file_name": report.file_name,
+        "file_type": report.file_type,
+        "report_type": report.report_type,
+        "processing_status": report.processing_status,
+        "message": "Report uploaded successfully"
+    }
+
+
+# GET ALL REPORTS OF A PATIENT
+@app.get("/reports")
+def get_reports(
+    patient_id: int,
+    db: Session = Depends(get_db)
+):
+
+    reports = get_patient_reports(patient_id, db)
+
+    return {
+        "status": "success",
+        "total_reports": len(reports),
+        "reports": [
+            {
+                "report_id": report.report_id,
+                "patient_id": report.patient_id,
+                "uploaded_by": report.uploaded_by,
+                "file_name": report.file_name,
+                "file_type": report.file_type,
+                "report_date": report.report_date,
+                "report_type": report.report_type,
+                "processing_status": report.processing_status,
+                "uploaded_at": report.uploaded_at
+            }
+            for report in reports
+        ]
+    }
+
+
+# PROCESS MEDICAL REPORT USING OCR
+@app.post("/reports/{report_id}/process")
+def process_report(
+    report_id: int,
+    db: Session = Depends(get_db)
+):
+
+    result = process_medical_report(report_id, db)
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=404,
+            detail=result["message"]
+        )
+
+    return result
+
+
+# GET EXTRACTED OCR TEXT
+@app.get("/reports/{report_id}/extracted-data")
+def get_extracted_data(
+    report_id: int,
+    db: Session = Depends(get_db)
+):
+
+    result = get_extracted_report_data(report_id, db)
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=404,
+            detail=result["message"]
+        )
+
+    return result
+
+
+# GET STRUCTURED TEST RESULTS
+@app.get("/reports/{report_id}/test-results")
+def get_test_results(
+    report_id: int,
+    db: Session = Depends(get_db)
+):
+
+    results = get_report_test_results(report_id, db)
+
+    return {
+        "status": "success",
+        "report_id": report_id,
+        "total_results": len(results),
+        "test_results": results
+    }
+
+
+@app.post("/reports/{report_id}/extract-test-results")
+def extract_test_results(
+    report_id: int,
+    db: Session = Depends(get_db)
+):
+
+    result = save_test_results(report_id, db)
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=404,
+            detail=result["message"]
+        )
+
+    return result
+
+
+@app.put("/reports/test-results/{result_id}/verify")
+def verify_report_test_result(
+    result_id: int,
+    verification_data: TestResultVerification,
+    db: Session = Depends(get_db)
+):
+
+    data = verification_data.model_dump(exclude_unset=True)
+
+    verified_by = data.pop("verified_by")
+
+    result = verify_test_result(
+        result_id=result_id,
+        verified_by=verified_by,
+        db=db,
+        **data
+    )
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=404,
+            detail=result["message"]
+        )
+
+    return result
+
+
+@app.post("/reports/{report_id}/extract-medicines")
+def extract_medicines(
+    report_id: int,
+    db: Session = Depends(get_db)
+):
+
+    result = save_extracted_medicines(report_id, db)
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=404,
+            detail=result["message"]
+        )
+
+    return result
+
+
+@app.get("/reports/{report_id}/extracted-medicines")
+def get_report_medicines(
+    report_id: int,
+    db: Session = Depends(get_db)
+):
+
+    medicines = get_extracted_medicines(report_id, db)
+
+    return {
+        "status": "success",
+        "report_id": report_id,
+        "total_medicines": len(medicines),
+        "medicines": medicines
+    }
+
+
+@app.put("/reports/extracted-medicines/{extracted_medicine_id}/verify")
+def verify_report_medicine(
+    extracted_medicine_id: int,
+    verification_data: ExtractedMedicineVerification,
+    db: Session = Depends(get_db)
+):
+
+    data = verification_data.model_dump(exclude_unset=True)
+
+    confirmed_by = data.pop("confirmed_by")
+
+    result = verify_extracted_medicine(
+        extracted_medicine_id=extracted_medicine_id,
+        confirmed_by=confirmed_by,
+        db=db,
+        **data
+    )
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=404,
+            detail=result["message"]
+        )
+
+    return result
+
+
+# ADD CONFIRMED MEDICINE TO MEDICINES TABLE
+
+@app.post("/medicines/from-extracted/{extracted_medicine_id}")
+def add_medicine_from_extraction(
+    extracted_medicine_id: int,
+    db: Session = Depends(get_db)
+):
+    result = add_confirmed_medicine(
+        extracted_medicine_id=extracted_medicine_id,
+        db=db
+    )
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=400,
+            detail=result["message"]
+        )
+
+    return result
+
+
+# CREATE MEDICINE SCHEDULE
+
+@app.post("/medicines/{medicine_id}/schedules")
+def create_schedule(
+    medicine_id: int,
+    schedule_data: MedicineScheduleCreate,
+    db: Session = Depends(get_db)
+):
+
+    if medicine_id != schedule_data.medicine_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Medicine ID in URL and request body must match"
+        )
+
+    result = create_medicine_schedule(
+        medicine_id=medicine_id,
+        dosage=schedule_data.dosage,
+        frequency=schedule_data.frequency,
+        time_of_day=schedule_data.time_of_day,
+        scheduled_time=schedule_data.scheduled_time,
+        start_date=schedule_data.start_date,
+        end_date=schedule_data.end_date,
+        db=db
+    )
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=400,
+            detail=result["message"]
+        )
+
+    return result
+
+
+# GET ALL SCHEDULES OF A MEDICINE
+
+@app.get("/medicines/{medicine_id}/schedules")
+def get_schedules(
+    medicine_id: int,
+    db: Session = Depends(get_db)
+):
+
+    result = get_medicine_schedules(
+        medicine_id=medicine_id,
+        db=db
+    )
+
+    if isinstance(result, dict) and result.get("status") == "error":
+        raise HTTPException(
+            status_code=404,
+            detail=result["message"]
+        )
+
+    return {
+        "status": "success",
+        "medicine_id": medicine_id,
+        "total_schedules": len(result),
+        "schedules": result
+    }
+
+
+# GENERATE REMINDERS FOR A MEDICINE SCHEDULE
+
+@app.post("/schedules/{schedule_id}/generate-reminders")
+def create_reminders(
+    schedule_id: int,
+    start_date: date,
+    end_date: date,
+    db: Session = Depends(get_db)
+):
+
+    result = generate_reminders(
+        schedule_id=schedule_id,
+        start_date=start_date,
+        end_date=end_date,
+        db=db
+    )
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=400,
+            detail=result["message"]
+        )
+
+    return result
