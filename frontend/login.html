@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | DoseMate</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body class="login-page">
+
+  <main class="login-frame">
+
+    <section class="login-card">
+
+      <!-- LEFT: LOGIN FORM -->
+      <div class="login-form-section">
+
+        <div class="login-heading">
+          <svg class="stethoscope-icon"
+               viewBox="0 0 48 48"
+               fill="none"
+               xmlns="http://www.w3.org/2000/svg"
+               aria-hidden="true">
+            <path d="M10 7V17C10 24 15 29 22 29C29 29 34 24 34 17V7"
+                  stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round"/>
+            <path d="M6 7H14M30 7H38"
+                  stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round"/>
+            <path d="M22 29V34C22 40 26 43 32 43C38 43 41 39 41 34V31"
+                  stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round"/>
+            <circle cx="10" cy="5" r="3" stroke="currentColor" stroke-width="2"/>
+            <circle cx="34" cy="5" r="3" stroke="currentColor" stroke-width="2"/>
+            <circle cx="41" cy="27" r="5" stroke="currentColor" stroke-width="2"/>
+          </svg>
+
+          <h1>Login</h1>
+        </div>
+
+        <div id="auth-alert" class="auth-alert" role="alert"></div>
+
+        <form id="login-form" class="login-form">
+
+          <div class="login-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3.5" y="5.5" width="17" height="13"
+                    rx="2" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M4 7L12 13L20 7"
+                    stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <input
+              type="email"
+              id="login-email"
+              placeholder="Email Address"
+              aria-label="Email Address"
+              autocomplete="email"
+              required>
+          </div>
+
+          <div class="login-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="9" cy="15" r="4"
+                      stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 12L19 5L21 7L19 9L17 7L15 9"
+                    stroke="currentColor" stroke-width="1.5"
+                    stroke-linejoin="round"/>
+            </svg>
+            <input
+              type="password"
+              id="login-password"
+              placeholder="Password"
+              aria-label="Password"
+              autocomplete="current-password"
+              required>
+          </div>
+
+          <button type="submit" class="login-button">
+            Login
+          </button>
+
+        </form>
+
+        <p class="login-register-text">
+          Don't have an account?
+          <a href="register.html">Register</a>
+        </p>
+
+      </div>
+
+      <!-- RIGHT: MEDICAL ILLUSTRATION -->
+      <aside class="login-illustration-section">
+        <img
+          src="img.jpeg"
+          alt="Doctor in a hospital setting"
+          class="doctor-illustration">
+      </aside>
+
+    </section>
+
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+
+</body>
+</html>
+
