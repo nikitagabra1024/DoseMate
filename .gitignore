@@ -22,6 +22,9 @@ backend/uploads/*
 # Logs
 *.log
 
+# Database backups
+backend/backups/
+
 # OS files
 .DS_Store
 Thumbs.db

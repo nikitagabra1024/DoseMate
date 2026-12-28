@@ -21,6 +21,7 @@ def add_confirmed_medicine(
     if not extracted_medicine:
         return {
             "status": "error",
+            "error_code": "not_found",
             "message": "Extracted medicine not found"
         }
 
@@ -28,6 +29,7 @@ def add_confirmed_medicine(
     if extracted_medicine.verification_status != "CONFIRMED":
         return {
             "status": "error",
+            "error_code": "invalid",
             "message": "Only confirmed medicines can be added"
         }
 
@@ -39,6 +41,7 @@ def add_confirmed_medicine(
     if existing_medicine:
         return {
             "status": "error",
+            "error_code": "conflict",
             "message": "This medicine has already been added"
         }
 

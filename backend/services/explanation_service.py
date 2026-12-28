@@ -1,6 +1,8 @@
 
 import os
 import json
+import re
+from pathlib import Path
 
 from dotenv import load_dotenv
 from google import genai
@@ -13,10 +15,20 @@ from models import (
     ReportExplanation
 )
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+def _parse_explanation_json(raw_text: str) -> dict:
+    cleaned = (raw_text or "").strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    data = json.loads(cleaned)
+    for key in ("summary", "explanation", "safety_note"):
+        if key not in data or not isinstance(data[key], str) or not data[key].strip():
+            raise ValueError(f"Gemini response missing valid '{key}' field")
+    return data
 
 
 def generate_report_explanation(
@@ -24,6 +36,9 @@ def generate_report_explanation(
     language_code: str,
     db: Session
 ):
+
+    gemini_api_key = os.getenv("GEMINI_API_KEY")
+    gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
     # 1. Validate the requested language
     if language_code not in ["EN", "HI", "MR"]:
@@ -62,7 +77,7 @@ def generate_report_explanation(
         results_data.append({
             "test_name": result.test_name,
             "test_value": result.test_value,
-            "numeric_value": result.numeric_value,
+            "numeric_value": float(result.numeric_value) if result.numeric_value is not None else None,
             "unit": result.unit,
             "reference_range": result.reference_range
         })
@@ -105,9 +120,9 @@ def generate_report_explanation(
     summary, explanation, safety_note.
     """
 
-    if not GEMINI_API_KEY:
+    if not gemini_api_key:
         raise HTTPException(
-            status_code=500,
+            status_code=503,
             detail="Gemini API key is not configured"
         )
 
@@ -115,12 +130,12 @@ def generate_report_explanation(
 
         # 7. Connect to Gemini
         client = genai.Client(
-            api_key=GEMINI_API_KEY
+            api_key=gemini_api_key
         )
 
         # 8. Generate the explanation
         response = client.models.generate_content(
-            model=GEMINI_MODEL,
+            model=gemini_model,
             contents=prompt,
             config={
                 "temperature": 0.2,
@@ -128,7 +143,7 @@ def generate_report_explanation(
             }
         )
 
-        generated_data = json.loads(response.text)
+        generated_data = _parse_explanation_json(response.text)
 
         summary = generated_data["summary"]
         explanation = generated_data["explanation"]
@@ -164,6 +179,42 @@ def generate_report_explanation(
     except Exception as e:
         db.rollback()
         raise HTTPException(
-            status_code=500,
-            detail=f"Could not generate report explanation: {str(e)}"
+            status_code=502,
+            detail=f"Could not generate report explanation: {type(e).__name__}"
         )
+
+
+def get_report_explanations(
+    report_id: int,
+    db: Session,
+    language_code: str | None = None
+):
+    query = db.query(ReportExplanation).filter(
+        ReportExplanation.report_id == report_id
+    )
+    if language_code:
+        if language_code not in ["EN", "HI", "MR"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Supported languages are EN, HI and MR"
+            )
+        query = query.filter(ReportExplanation.language_code == language_code)
+
+    rows = query.order_by(ReportExplanation.created_at.desc()).all()
+    return {
+        "status": "success",
+        "report_id": report_id,
+        "total_explanations": len(rows),
+        "explanations": [
+            {
+                "explanation_id": r.explanation_id,
+                "report_id": r.report_id,
+                "language_code": r.language_code,
+                "summary": r.summary,
+                "explanation": r.explanation,
+                "safety_note": r.safety_note,
+                "created_at": r.created_at,
+            }
+            for r in rows
+        ],
+    }

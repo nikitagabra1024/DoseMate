@@ -1,8 +1,12 @@
 
+import logging
 from sqlalchemy.orm import Session
 
 from models import MedicalReport, ReportExtraction
 from services.ocr_service import extract_text
+from services.report_service import resolve_safe_report_path
+
+logger = logging.getLogger("dosemate.ocr")
 
 
 def process_medical_report(report_id: int, db: Session):
@@ -15,6 +19,7 @@ def process_medical_report(report_id: int, db: Session):
     if not report:
         return {
             "status": "error",
+            "error_code": "not_found",
             "message": "Medical report not found"
         }
 
@@ -23,28 +28,42 @@ def process_medical_report(report_id: int, db: Session):
         report.processing_status = "PROCESSING"
         db.commit()
 
+        # Resolve safe path (handles both relative and absolute paths)
+        resolved_path = resolve_safe_report_path(report.file_path)
+
         # Extract text using OCR
         extracted_text = extract_text(
-            report.file_path,
+            resolved_path,
             report.file_type
         )
 
         if not extracted_text.strip():
             report.processing_status = "NEEDS_REVIEW"
             extraction_status = "NEEDS_REVIEW"
+            message = "No readable text could be extracted. Manual review is required."
         else:
             report.processing_status = "NEEDS_REVIEW"
             extraction_status = "NEEDS_REVIEW"
+            message = "Report processed successfully and is ready for review."
 
-        # Save extracted text in database
-        extraction = ReportExtraction(
-            report_id=report.report_id,
-            extracted_text=extracted_text,
-            extraction_engine="PyMuPDF + EasyOCR",
-            extraction_status=extraction_status
-        )
+        # Upsert extracted text in database (report_id is UNIQUE)
+        extraction = db.query(ReportExtraction).filter(
+            ReportExtraction.report_id == report.report_id
+        ).first()
 
-        db.add(extraction)
+        if extraction:
+            extraction.extracted_text = extracted_text
+            extraction.extraction_engine = "PyMuPDF + EasyOCR"
+            extraction.extraction_status = extraction_status
+        else:
+            extraction = ReportExtraction(
+                report_id=report.report_id,
+                extracted_text=extracted_text,
+                extraction_engine="PyMuPDF + EasyOCR",
+                extraction_status=extraction_status
+            )
+            db.add(extraction)
+
         db.commit()
         db.refresh(extraction)
 
@@ -53,12 +72,40 @@ def process_medical_report(report_id: int, db: Session):
             "report_id": report.report_id,
             "extraction_id": extraction.extraction_id,
             "extracted_text": extraction.extracted_text,
-            "processing_status": report.processing_status
+            "processing_status": report.processing_status,
+            "message": message
         }
 
-    except Exception:
+    except Exception as exc:
         db.rollback()
-        raise
+        logger.exception("OCR processing failed for report_id=%s", report_id)
+        try:
+            report = db.query(MedicalReport).filter(
+                MedicalReport.report_id == report_id
+            ).first()
+            if report:
+                report.processing_status = "FAILED"
+                extraction = db.query(ReportExtraction).filter(
+                    ReportExtraction.report_id == report_id
+                ).first()
+                if extraction:
+                    extraction.extraction_status = "FAILED"
+                else:
+                    db.add(ReportExtraction(
+                        report_id=report_id,
+                        extracted_text=None,
+                        extraction_engine="PyMuPDF + EasyOCR",
+                        extraction_status="FAILED"
+                    ))
+                db.commit()
+        except Exception:
+            db.rollback()
+
+        return {
+            "status": "error",
+            "error_code": "ocr_failed",
+            "message": f"OCR processing failed: {type(exc).__name__}"
+        }
 
 def get_extracted_report_data(report_id: int, db: Session):
 

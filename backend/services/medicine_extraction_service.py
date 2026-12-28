@@ -10,10 +10,10 @@ def parse_medicines(extracted_text: str):
 
     medicines = []
 
-    # Common dosage patterns
+    # Common dosage patterns (ignore lab units like mg/dL, g/dL, IU/L)
     dosage_pattern = (
         r"\b\d+(?:\.\d+)?\s*"
-        r"(?:mg|mcg|g|ml|iu|units|%)\b"
+        r"(?:mg|mcg|g|ml|iu|units|%)\b(?!/\s*[a-zA-Z])"
     )
 
     # Common frequency patterns
@@ -109,7 +109,25 @@ def save_extracted_medicines(report_id: int, db: Session):
         }
 
     try:
+        existing_keys = {
+            (
+                (row.medicine_name or "").strip().lower(),
+                (row.dosage or "").strip().lower(),
+            )
+            for row in db.query(ExtractedMedicine)
+            .filter(ExtractedMedicine.report_id == report_id)
+            .all()
+        }
+
+        added_count = 0
         for medicine in parsed_medicines:
+            key = (
+                medicine["medicine_name"].strip().lower(),
+                medicine["dosage"].strip().lower(),
+            )
+            if key in existing_keys:
+                continue
+            existing_keys.add(key)
 
             new_medicine = ExtractedMedicine(
                 report_id=report_id,
@@ -121,13 +139,14 @@ def save_extracted_medicines(report_id: int, db: Session):
             )
 
             db.add(new_medicine)
+            added_count += 1
 
         db.commit()
 
         return {
             "status": "success",
             "report_id": report_id,
-            "total_medicines": len(parsed_medicines),
+            "total_medicines": added_count,
             "message": "Medicines extracted and saved for verification"
         }
 

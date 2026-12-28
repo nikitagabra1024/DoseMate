@@ -21,10 +21,10 @@ def parse_test_results(extracted_text: str):
         # Test name, numeric value, optional unit, optional reference range
 
         pattern = (
-            r"^([A-Za-z][A-Za-z\s()/%-]*?)\s+"
+            r"^([A-Za-z][A-Za-z0-9\s()/%-]*?)\s*(?:[:\-]\s*|\s+)"
             r"([-+]?\d+(?:\.\d+)?)\s*"
             r"([A-Za-z/%µμ0-9.^-]*)"
-            r"(?:\s+([-+]?\d+(?:\.\d+)?\s*[-–to]+\s*[-+]?\d+(?:\.\d+)?))?$"
+            r"(?:\s*\(?\s*([-+]?\d+(?:\.\d+)?\s*(?:[-–]|to)\s*[-+]?\d+(?:\.\d+)?)\s*\)?)?$"
         )
 
         match = re.match(pattern, line, re.IGNORECASE)
@@ -71,7 +71,27 @@ def save_test_results(report_id: int, db: Session):
         }
 
     try:
+        existing_keys = {
+            (
+                (row.test_name or "").strip().lower(),
+                (row.test_value or "").strip(),
+                (row.unit or "").strip().lower(),
+            )
+            for row in db.query(ReportTestResult)
+            .filter(ReportTestResult.report_id == report_id)
+            .all()
+        }
+
+        added_count = 0
         for result in parsed_results:
+            key = (
+                result["test_name"].strip().lower(),
+                result["test_value"].strip(),
+                (result["unit"] or "").strip().lower(),
+            )
+            if key in existing_keys:
+                continue
+            existing_keys.add(key)
 
             new_result = ReportTestResult(
                 report_id=report_id,
@@ -84,13 +104,14 @@ def save_test_results(report_id: int, db: Session):
             )
 
             db.add(new_result)
+            added_count += 1
 
         db.commit()
 
         return {
             "status": "success",
             "report_id": report_id,
-            "total_results": len(parsed_results),
+            "total_results": added_count,
             "message": "Test results extracted and saved for verification"
         }
 

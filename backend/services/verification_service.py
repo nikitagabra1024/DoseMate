@@ -1,7 +1,30 @@
 
 from sqlalchemy.orm import Session
 
-from models import ReportTestResult
+from models import MedicalReport, ReportTestResult, ExtractedMedicine
+
+
+def _maybe_mark_report_verified(report_id: int, db: Session):
+    pending_tests = db.query(ReportTestResult).filter(
+        ReportTestResult.report_id == report_id,
+        ReportTestResult.verification_status != "CONFIRMED"
+    ).count()
+    pending_meds = db.query(ExtractedMedicine).filter(
+        ExtractedMedicine.report_id == report_id,
+        ExtractedMedicine.verification_status.in_(["PENDING", "NEEDS_REVIEW"])
+    ).count()
+    total_tests = db.query(ReportTestResult).filter(
+        ReportTestResult.report_id == report_id
+    ).count()
+    total_meds = db.query(ExtractedMedicine).filter(
+        ExtractedMedicine.report_id == report_id
+    ).count()
+    if (total_tests + total_meds) > 0 and pending_tests == 0 and pending_meds == 0:
+        report = db.query(MedicalReport).filter(
+            MedicalReport.report_id == report_id
+        ).first()
+        if report and report.processing_status != "VERIFIED":
+            report.processing_status = "VERIFIED"
 
 
 def verify_test_result(
@@ -24,12 +47,14 @@ def verify_test_result(
     if not result:
         return {
             "status": "error",
+            "error_code": "not_found",
             "message": "Test result not found"
         }
 
     if verification_status not in ["CONFIRMED", "NEEDS_REVIEW"]:
         return {
             "status": "error",
+            "error_code": "invalid",
             "message": "Invalid verification status"
         }
 
@@ -40,6 +65,11 @@ def verify_test_result(
 
         if test_value is not None:
             result.test_value = test_value
+            if numeric_value is None:
+                try:
+                    result.numeric_value = float(test_value.strip())
+                except (ValueError, AttributeError):
+                    pass
 
         if numeric_value is not None:
             result.numeric_value = numeric_value
@@ -61,6 +91,9 @@ def verify_test_result(
         else:
             result.verified_at = None
 
+        db.flush()
+        _maybe_mark_report_verified(result.report_id, db)
+
         db.commit()
         db.refresh(result)
 
@@ -70,6 +103,7 @@ def verify_test_result(
             "result_id": result.result_id,
             "test_name": result.test_name,
             "test_value": result.test_value,
+            "numeric_value": float(result.numeric_value) if result.numeric_value is not None else None,
             "unit": result.unit,
             "reference_range": result.reference_range,
             "verification_status": result.verification_status

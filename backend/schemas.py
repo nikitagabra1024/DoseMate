@@ -83,12 +83,55 @@ class ExtractedMedicineVerification(BaseModel):
 
 class MedicineScheduleCreate(BaseModel):
     medicine_id: int
-    dosage: str
-    frequency: str
+    dosage: str = Field(min_length=1, max_length=100)
+    frequency: str = Field(min_length=1, max_length=100)
     time_of_day: Literal["MORNING", "AFTERNOON", "NIGHT"]
     scheduled_time: time
     start_date: date
     end_date: date | None = None
+
+
+class MedicineScheduleUpdate(BaseModel):
+    dosage: str | None = Field(default=None, min_length=1, max_length=100)
+    frequency: str | None = Field(default=None, min_length=1, max_length=100)
+    time_of_day: Literal["MORNING", "AFTERNOON", "NIGHT"] | None = None
+    scheduled_time: time | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    is_enabled: bool | None = None
+
+
+class MedicineCreate(BaseModel):
+    patient_id: int
+    medicine_name: str = Field(min_length=1, max_length=150)
+    medicine_form: str | None = Field(default=None, max_length=50)
+    instructions: str | None = None
+    status: Literal["ACTIVE", "PAUSED", "COMPLETED", "STOPPED"] = "ACTIVE"
+
+
+class MedicineUpdate(BaseModel):
+    medicine_name: str | None = Field(default=None, min_length=1, max_length=150)
+    medicine_form: str | None = Field(default=None, max_length=50)
+    instructions: str | None = None
+    status: Literal["ACTIVE", "PAUSED", "COMPLETED", "STOPPED"] | None = None
+
+
+class ReportUpdate(BaseModel):
+    report_date: date | None = None
+    report_type: Literal["LAB_REPORT", "PRESCRIPTION", "OTHER"] | None = None
+
+
+class CaregiverConnectionCreate(BaseModel):
+    patient_id: int
+    caregiver_id: int
+
+
+class CaregiverConnectionStatusUpdate(BaseModel):
+    status: Literal["APPROVED", "REJECTED", "REVOKED"]
+
+
+class AdminUserStatusUpdate(BaseModel):
+    is_active: bool
 
 
 class MedicineVerification(BaseModel):
@@ -110,6 +153,8 @@ class ReminderStatusUpdate(BaseModel):
     action: Literal["TAKEN", "SNOOZED", "SKIPPED"]
 
     action_by: int
+
+    notes: str | None = Field(default=None, max_length=500)
 
 
 class ReportExplanationRequest(BaseModel):

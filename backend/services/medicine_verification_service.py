@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from models import ExtractedMedicine
+from services.verification_service import _maybe_mark_report_verified
 
 
 def verify_extracted_medicine(
@@ -24,6 +25,7 @@ def verify_extracted_medicine(
     if not medicine:
         return {
             "status": "error",
+            "error_code": "not_found",
             "message": "Extracted medicine not found"
         }
 
@@ -34,6 +36,7 @@ def verify_extracted_medicine(
     ]:
         return {
             "status": "error",
+            "error_code": "invalid",
             "message": "Invalid verification status"
         }
 
@@ -54,6 +57,9 @@ def verify_extracted_medicine(
             medicine.confirmed_at = datetime.now()
         else:
             medicine.confirmed_at = None
+
+        db.flush()
+        _maybe_mark_report_verified(medicine.report_id, db)
 
         db.commit()
         db.refresh(medicine)

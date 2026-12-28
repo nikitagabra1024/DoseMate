@@ -57,6 +57,12 @@ def generate_reminders(
             "message": "End date exceeds the medicine schedule end date"
         }
 
+    if (end_date - start_date).days > 365:
+        return {
+            "status": "error",
+            "message": "Cannot generate reminders for more than 366 days at a time"
+        }
+
     created_count = 0
 
     try:
@@ -164,7 +170,8 @@ def update_reminder_status(
     reminder_id: int,
     action: str,
     action_by: int,
-    db: Session
+    db: Session,
+    notes: str | None = None
 ):
 
     reminder = db.query(Reminder).filter(
@@ -174,18 +181,21 @@ def update_reminder_status(
     if not reminder:
         return {
             "status": "error",
+            "error_code": "not_found",
             "message": "Reminder not found"
         }
 
     if action not in ["TAKEN", "SNOOZED", "SKIPPED"]:
         return {
             "status": "error",
+            "error_code": "invalid",
             "message": "Invalid reminder action"
         }
 
     if reminder.status in ["TAKEN", "SKIPPED", "MISSED"]:
         return {
             "status": "error",
+            "error_code": "conflict",
             "message": "This reminder has already been completed"
         }
 
@@ -207,7 +217,8 @@ def update_reminder_status(
         event = ReminderEvent(
             reminder_id=reminder_id,
             action=action,
-            action_by=action_by
+            action_by=action_by,
+            notes=notes
         )
 
         db.add(event)
@@ -230,9 +241,14 @@ def update_reminder_status(
 
 # 4. Get reminder history for a patient
 
-def get_reminder_history(patient_id: int, db: Session):
+def get_reminder_history(
+    patient_id: int,
+    db: Session,
+    limit: int = 100,
+    action_filter: str | None = None
+):
 
-    history = (
+    query = (
         db.query(ReminderEvent, Reminder, MedicineSchedule, Medicine)
         .join(
             Reminder,
@@ -249,9 +265,14 @@ def get_reminder_history(patient_id: int, db: Session):
         .filter(
             Medicine.patient_id == patient_id
         )
-        .order_by(
-            ReminderEvent.action_at.desc()
-        )
+    )
+
+    if action_filter:
+        query = query.filter(ReminderEvent.action == action_filter)
+
+    history = (
+        query.order_by(ReminderEvent.action_at.desc())
+        .limit(max(1, min(limit, 500)))
         .all()
     )
 

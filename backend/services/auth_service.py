@@ -4,6 +4,7 @@ from pwdlib import PasswordHash
 
 from models import User
 from schemas import UserRegister
+from utils.security import create_access_token
 
 
 password_hash = PasswordHash.recommended()
@@ -11,9 +12,11 @@ password_hash = PasswordHash.recommended()
 
 def register_user(user_data: UserRegister, db: Session):
 
+    normalized_email = user_data.email.strip().lower()
+
     # Check whether email already exists
     existing_email = db.query(User).filter(
-        User.email == user_data.email
+        User.email == normalized_email
     ).first()
 
     if existing_email:
@@ -25,7 +28,7 @@ def register_user(user_data: UserRegister, db: Session):
     # Check whether phone number already exists
     if user_data.phone:
         existing_phone = db.query(User).filter(
-            User.phone == user_data.phone
+            User.phone == user_data.phone.strip()
         ).first()
 
         if existing_phone:
@@ -39,9 +42,9 @@ def register_user(user_data: UserRegister, db: Session):
 
     # Create new user
     new_user = User(
-        full_name=user_data.full_name,
-        email=user_data.email,
-        phone=user_data.phone,
+        full_name=user_data.full_name.strip(),
+        email=normalized_email,
+        phone=user_data.phone.strip() if user_data.phone else None,
         password_hash=hashed_password,
         account_type=user_data.account_type
     )
@@ -70,15 +73,18 @@ def register_user(user_data: UserRegister, db: Session):
 
 def login_user(user_data, db: Session):
 
+    normalized_email = user_data.email.strip().lower()
+
     # Find user using email
     user = db.query(User).filter(
-        User.email == user_data.email
+        User.email == normalized_email
     ).first()
 
     # Check whether user exists
     if not user:
         return {
             "status": "error",
+            "error_code": "invalid_credentials",
             "message": "Invalid email or password"
         }
 
@@ -89,6 +95,7 @@ def login_user(user_data, db: Session):
     ):
         return {
             "status": "error",
+            "error_code": "invalid_credentials",
             "message": "Invalid email or password"
         }
 
@@ -96,13 +103,21 @@ def login_user(user_data, db: Session):
     if not user.is_active:
         return {
             "status": "error",
+            "error_code": "inactive",
             "message": "Your account is inactive"
         }
+
+    token_data = create_access_token(
+        user_id=user.user_id,
+        role=user.account_type,
+        email=user.email
+    )
 
     # Return successful login response
     return {
         "status": "success",
         "message": "Login successful",
+        **token_data,
         "user": {
             "user_id": user.user_id,
             "full_name": user.full_name,
