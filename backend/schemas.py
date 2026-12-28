@@ -89,3 +89,29 @@ class MedicineScheduleCreate(BaseModel):
     scheduled_time: time
     start_date: date
     end_date: date | None = None
+
+
+class MedicineVerification(BaseModel):
+    confirmed_by: int
+
+    medicine_name: str = Field(min_length=1, max_length=150)
+    dosage: str | None = None
+    frequency: str | None = None
+    instructions: str | None = None
+
+    verification_status: Literal[
+        "CONFIRMED",
+        "NEEDS_REVIEW",
+        "REJECTED"
+    ] = "CONFIRMED"
+
+class ReminderStatusUpdate(BaseModel):
+
+    action: Literal["TAKEN", "SNOOZED", "SKIPPED"]
+
+    action_by: int
+
+
+class ReportExplanationRequest(BaseModel):
+
+    language_code: Literal["EN", "HI", "MR"] = "EN"

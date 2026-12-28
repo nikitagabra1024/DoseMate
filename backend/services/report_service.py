@@ -117,4 +117,3 @@ def get_patient_reports(patient_id: int, db: Session):
     )
 
     return reports
-

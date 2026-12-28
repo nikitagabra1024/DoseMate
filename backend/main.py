@@ -1,38 +1,39 @@
 
-from fastapi import FastAPI, Depends, UploadFile, File, Form, HTTPException
+from datetime import date
+from services.explanation_service import generate_report_explanation
+from schemas import (
+    UserRegister,
+    UserLogin,
+    TestResultVerification,
+    ExtractedMedicineVerification,
+    MedicineScheduleCreate,
+    ReminderStatusUpdate,
+    ReportExplanationRequest
+)
+
+from fastapi import (
+    FastAPI,
+    Depends,
+    UploadFile,
+    File,
+    Form,
+    HTTPException
+)
+
+from services.health_trend_service import (
+    get_available_trend_tests,
+    get_health_trend
+)
+
 from sqlalchemy.orm import Session
-from services.medicine_service import add_confirmed_medicine
 from sqlalchemy import text
-from services.test_result_service import save_test_results
+
 from database import get_db
-from services.reminder_service import generate_reminders
-from models import User
-from schemas import UserRegister, UserLogin
-from services.medicine_extraction_service import (
-    save_extracted_medicines,
-    get_extracted_medicines
+
+from services.auth_service import (
+    register_user,
+    login_user
 )
-from schemas import TestResultVerification
-from schemas import ExtractedMedicineVerification
-from schemas import MedicineScheduleCreate
-
-from services.medicine_schedule_service import (
-    create_medicine_schedule,
-    get_medicine_schedules
-)
-
-from services.medicine_schedule_service import create_medicine_schedule
-
-from services.medicine_extraction_service import (
-    save_extracted_medicines,
-    get_extracted_medicines,
-    verify_extracted_medicine
-)
-
-
-from services.verification_service import verify_test_result
-
-from services.auth_service import register_user, login_user
 
 from services.report_service import (
     upload_report,
@@ -45,11 +46,40 @@ from services.report_processing_service import (
     get_report_test_results
 )
 
+from services.test_result_service import save_test_results
+
+from services.verification_service import verify_test_result
+
+from services.medicine_extraction_service import (
+    save_extracted_medicines,
+    get_extracted_medicines
+)
+
+from services.medicine_verification_service import (
+    verify_extracted_medicine
+)
+
+from services.medicine_service import add_confirmed_medicine
+
+from services.medicine_schedule_service import (
+    create_medicine_schedule,
+    get_medicine_schedules
+)
+
+from services.reminder_service import (
+    generate_reminders,
+    get_todays_reminders,
+    update_reminder_status,
+    get_reminder_history
+)
 
 app = FastAPI(title="DoseMate API")
 
 
+# =====================================================
 # HOME
+# =====================================================
+
 @app.get("/")
 def home():
     return {
@@ -57,9 +87,13 @@ def home():
     }
 
 
+# =====================================================
 # TEST DATABASE CONNECTION
+# =====================================================
+
 @app.get("/test-db")
 def test_database(db: Session = Depends(get_db)):
+
     try:
         db.execute(text("SELECT 1"))
 
@@ -75,12 +109,16 @@ def test_database(db: Session = Depends(get_db)):
         }
 
 
+# =====================================================
 # USER REGISTRATION
+# =====================================================
+
 @app.post("/auth/register")
 def register(
     user_data: UserRegister,
     db: Session = Depends(get_db)
 ):
+
     result = register_user(user_data, db)
 
     if result["status"] == "error":
@@ -92,12 +130,16 @@ def register(
     return result
 
 
+# =====================================================
 # USER LOGIN
+# =====================================================
+
 @app.post("/auth/login")
 def login(
     user_data: UserLogin,
     db: Session = Depends(get_db)
 ):
+
     result = login_user(user_data, db)
 
     if result["status"] == "error":
@@ -109,7 +151,10 @@ def login(
     return result
 
 
+# =====================================================
 # UPLOAD MEDICAL REPORT
+# =====================================================
+
 @app.post("/reports/upload")
 def upload_medical_report(
     file: UploadFile = File(...),
@@ -145,7 +190,10 @@ def upload_medical_report(
     }
 
 
+# =====================================================
 # GET ALL REPORTS OF A PATIENT
+# =====================================================
+
 @app.get("/reports")
 def get_reports(
     patient_id: int,
@@ -174,7 +222,10 @@ def get_reports(
     }
 
 
+# =====================================================
 # PROCESS MEDICAL REPORT USING OCR
+# =====================================================
+
 @app.post("/reports/{report_id}/process")
 def process_report(
     report_id: int,
@@ -192,7 +243,10 @@ def process_report(
     return result
 
 
+# =====================================================
 # GET EXTRACTED OCR TEXT
+# =====================================================
+
 @app.get("/reports/{report_id}/extracted-data")
 def get_extracted_data(
     report_id: int,
@@ -210,7 +264,10 @@ def get_extracted_data(
     return result
 
 
+# =====================================================
 # GET STRUCTURED TEST RESULTS
+# =====================================================
+
 @app.get("/reports/{report_id}/test-results")
 def get_test_results(
     report_id: int,
@@ -226,6 +283,10 @@ def get_test_results(
         "test_results": results
     }
 
+
+# =====================================================
+# EXTRACT TEST RESULTS FROM OCR TEXT
+# =====================================================
 
 @app.post("/reports/{report_id}/extract-test-results")
 def extract_test_results(
@@ -243,6 +304,10 @@ def extract_test_results(
 
     return result
 
+
+# =====================================================
+# VERIFY TEST RESULTS
+# =====================================================
 
 @app.put("/reports/test-results/{result_id}/verify")
 def verify_report_test_result(
@@ -271,6 +336,10 @@ def verify_report_test_result(
     return result
 
 
+# =====================================================
+# EXTRACT MEDICINES FROM OCR TEXT
+# =====================================================
+
 @app.post("/reports/{report_id}/extract-medicines")
 def extract_medicines(
     report_id: int,
@@ -288,6 +357,10 @@ def extract_medicines(
     return result
 
 
+# =====================================================
+# GET EXTRACTED MEDICINES
+# =====================================================
+
 @app.get("/reports/{report_id}/extracted-medicines")
 def get_report_medicines(
     report_id: int,
@@ -303,6 +376,10 @@ def get_report_medicines(
         "medicines": medicines
     }
 
+
+# =====================================================
+# VERIFY EXTRACTED MEDICINE
+# =====================================================
 
 @app.put("/reports/extracted-medicines/{extracted_medicine_id}/verify")
 def verify_report_medicine(
@@ -331,13 +408,16 @@ def verify_report_medicine(
     return result
 
 
+# =====================================================
 # ADD CONFIRMED MEDICINE TO MEDICINES TABLE
+# =====================================================
 
 @app.post("/medicines/from-extracted/{extracted_medicine_id}")
 def add_medicine_from_extraction(
     extracted_medicine_id: int,
     db: Session = Depends(get_db)
 ):
+
     result = add_confirmed_medicine(
         extracted_medicine_id=extracted_medicine_id,
         db=db
@@ -352,7 +432,9 @@ def add_medicine_from_extraction(
     return result
 
 
+# =====================================================
 # CREATE MEDICINE SCHEDULE
+# =====================================================
 
 @app.post("/medicines/{medicine_id}/schedules")
 def create_schedule(
@@ -387,7 +469,9 @@ def create_schedule(
     return result
 
 
+# =====================================================
 # GET ALL SCHEDULES OF A MEDICINE
+# =====================================================
 
 @app.get("/medicines/{medicine_id}/schedules")
 def get_schedules(
@@ -414,7 +498,9 @@ def get_schedules(
     }
 
 
+# =====================================================
 # GENERATE REMINDERS FOR A MEDICINE SCHEDULE
+# =====================================================
 
 @app.post("/schedules/{schedule_id}/generate-reminders")
 def create_reminders(
@@ -438,3 +524,112 @@ def create_reminders(
         )
 
     return result
+
+# =====================================================
+# GET TODAY'S MEDICINE REMINDERS
+# =====================================================
+
+@app.get("/reminders/today")
+def get_today_reminders(
+    patient_id: int,
+    db: Session = Depends(get_db)
+):
+
+    result = get_todays_reminders(
+        patient_id=patient_id,
+        db=db
+    )
+
+    return result
+
+# =====================================================
+# UPDATE REMINDER STATUS
+# =====================================================
+
+@app.put("/reminders/{reminder_id}/status")
+def update_reminder(
+    reminder_id: int,
+    reminder_data: ReminderStatusUpdate,
+    db: Session = Depends(get_db)
+):
+
+    result = update_reminder_status(
+        reminder_id=reminder_id,
+        action=reminder_data.action,
+        action_by=reminder_data.action_by,
+        db=db
+    )
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=400,
+            detail=result["message"]
+        )
+
+    return result
+
+# =====================================================
+# GET REMINDER HISTORY
+# =====================================================
+
+@app.get("/reminders/history")
+def get_history(
+    patient_id: int,
+    db: Session = Depends(get_db)
+):
+
+    result = get_reminder_history(
+        patient_id=patient_id,
+        db=db
+    )
+
+    return result
+
+# =====================================================
+# GENERATE REPORT EXPLANATION
+# =====================================================
+
+@app.post("/reports/{report_id}/explanation")
+def create_report_explanation(
+    report_id: int,
+    request: ReportExplanationRequest,
+    db: Session = Depends(get_db)
+):
+
+    return generate_report_explanation(
+        report_id=report_id,
+        language_code=request.language_code,
+        db=db
+    )
+# HEALTH TRENDS APIs
+
+
+# 1. Get available laboratory tests
+
+@app.get("/health-trends/tests")
+def available_trend_tests(
+    patient_id: int,
+    db: Session = Depends(get_db)
+):
+
+    return get_available_trend_tests(
+        patient_id=patient_id,
+        db=db
+    )
+
+
+# 2. Get historical values of a selected test
+
+@app.get("/health-trends")
+def health_trends(
+    patient_id: int,
+    test_name: str,
+    db: Session = Depends(get_db)
+):
+
+    return get_health_trend(
+        patient_id=patient_id,
+        test_name=test_name,
+        db=db
+    )
+

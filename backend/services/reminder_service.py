@@ -1,10 +1,17 @@
 
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, time
 
 from sqlalchemy.orm import Session
 
-from models import MedicineSchedule, Reminder
+from models import (
+    Medicine,
+    MedicineSchedule,
+    Reminder,
+    ReminderEvent
+)
 
+
+# 1. Generate reminders for a medicine schedule
 
 def generate_reminders(
     schedule_id: int,
@@ -13,7 +20,7 @@ def generate_reminders(
     db: Session
 ):
 
-    # 1. Find the medicine schedule
+    # Find the medicine schedule
     schedule = db.query(MedicineSchedule).filter(
         MedicineSchedule.schedule_id == schedule_id
     ).first()
@@ -24,14 +31,14 @@ def generate_reminders(
             "message": "Medicine schedule not found"
         }
 
-    # 2. Check whether the schedule is enabled
+    # Check whether the schedule is enabled
     if not schedule.is_enabled:
         return {
             "status": "error",
             "message": "This medicine schedule is disabled"
         }
 
-    # 3. Validate the requested dates
+    # Validate dates
     if end_date < start_date:
         return {
             "status": "error",
@@ -50,7 +57,6 @@ def generate_reminders(
             "message": "End date exceeds the medicine schedule end date"
         }
 
-    # 4. Generate one reminder for each scheduled day
     created_count = 0
 
     try:
@@ -63,7 +69,7 @@ def generate_reminders(
                 schedule.scheduled_time
             )
 
-            # 5. Avoid duplicate reminders
+            # Avoid duplicate reminders
             existing_reminder = db.query(Reminder).filter(
                 Reminder.schedule_id == schedule_id,
                 Reminder.due_at == due_at
@@ -94,3 +100,180 @@ def generate_reminders(
     except Exception:
         db.rollback()
         raise
+
+
+# 2. Get today's reminders for a patient
+
+def get_todays_reminders(patient_id: int, db: Session):
+
+    today = date.today()
+
+    start_time = datetime.combine(today, time.min)
+    end_time = datetime.combine(
+        today + timedelta(days=1),
+        time.min
+    )
+
+    reminders = (
+        db.query(Reminder, MedicineSchedule, Medicine)
+        .join(
+            MedicineSchedule,
+            Reminder.schedule_id == MedicineSchedule.schedule_id
+        )
+        .join(
+            Medicine,
+            MedicineSchedule.medicine_id == Medicine.medicine_id
+        )
+        .filter(
+            Medicine.patient_id == patient_id,
+            Medicine.status == "ACTIVE",
+            MedicineSchedule.is_enabled == True,
+            Reminder.due_at >= start_time,
+            Reminder.due_at < end_time
+        )
+        .order_by(Reminder.due_at)
+        .all()
+    )
+
+    result = []
+
+    for reminder, schedule, medicine in reminders:
+
+        result.append({
+            "reminder_id": reminder.reminder_id,
+            "medicine_id": medicine.medicine_id,
+            "medicine_name": medicine.medicine_name,
+            "dosage": schedule.dosage,
+            "scheduled_time": schedule.scheduled_time,
+            "due_at": reminder.due_at,
+            "status": reminder.status,
+            "time_of_day": schedule.time_of_day
+        })
+
+    return {
+        "status": "success",
+        "patient_id": patient_id,
+        "total_reminders": len(result),
+        "reminders": result
+    }
+
+
+# 3. Update reminder status (Taken / Snoozed / Skipped)
+
+def update_reminder_status(
+    reminder_id: int,
+    action: str,
+    action_by: int,
+    db: Session
+):
+
+    reminder = db.query(Reminder).filter(
+        Reminder.reminder_id == reminder_id
+    ).first()
+
+    if not reminder:
+        return {
+            "status": "error",
+            "message": "Reminder not found"
+        }
+
+    if action not in ["TAKEN", "SNOOZED", "SKIPPED"]:
+        return {
+            "status": "error",
+            "message": "Invalid reminder action"
+        }
+
+    if reminder.status in ["TAKEN", "SKIPPED", "MISSED"]:
+        return {
+            "status": "error",
+            "message": "This reminder has already been completed"
+        }
+
+    try:
+
+        current_time = datetime.now()
+
+        reminder.status = action
+        reminder.action_at = current_time
+
+        if action == "SNOOZED":
+            reminder.snoozed_until = (
+                current_time + timedelta(minutes=15)
+            )
+        else:
+            reminder.snoozed_until = None
+
+        # Save action in reminder history
+        event = ReminderEvent(
+            reminder_id=reminder_id,
+            action=action,
+            action_by=action_by
+        )
+
+        db.add(event)
+
+        db.commit()
+        db.refresh(reminder)
+
+        return {
+            "status": "success",
+            "message": "Reminder updated successfully",
+            "reminder_id": reminder.reminder_id,
+            "reminder_status": reminder.status,
+            "snoozed_until": reminder.snoozed_until
+        }
+
+    except Exception:
+        db.rollback()
+        raise
+
+
+# 4. Get reminder history for a patient
+
+def get_reminder_history(patient_id: int, db: Session):
+
+    history = (
+        db.query(ReminderEvent, Reminder, MedicineSchedule, Medicine)
+        .join(
+            Reminder,
+            ReminderEvent.reminder_id == Reminder.reminder_id
+        )
+        .join(
+            MedicineSchedule,
+            Reminder.schedule_id == MedicineSchedule.schedule_id
+        )
+        .join(
+            Medicine,
+            MedicineSchedule.medicine_id == Medicine.medicine_id
+        )
+        .filter(
+            Medicine.patient_id == patient_id
+        )
+        .order_by(
+            ReminderEvent.action_at.desc()
+        )
+        .all()
+    )
+
+    result = []
+
+    for event, reminder, schedule, medicine in history:
+
+        result.append({
+            "event_id": event.event_id,
+            "reminder_id": reminder.reminder_id,
+            "medicine_name": medicine.medicine_name,
+            "dosage": schedule.dosage,
+            "due_at": reminder.due_at,
+            "action": event.action,
+            "action_by": event.action_by,
+            "action_at": event.action_at,
+            "notes": event.notes
+        })
+
+    return {
+        "status": "success",
+        "patient_id": patient_id,
+        "total_records": len(result),
+        "history": result
+    }
