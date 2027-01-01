@@ -81,13 +81,18 @@ document.addEventListener("DOMContentLoaded", () => {
       const taken = rems.filter((r) => r.status === "TAKEN").length;
       document.getElementById("cg-kpi-adherence").textContent = `${rems.length ? Math.round((taken / rems.length) * 100) : 0}%`;
 
+      const today = getTodayISO();
+      const todayRems = rems
+        .filter((r) => String(r.due_at).slice(0, 10) === today)
+        .sort((a, b) => String(a.due_at).localeCompare(String(b.due_at)));
+
       reportsTbody.innerHTML = reports.length === 0
         ? `<tr><td colspan="4" class="text-muted" style="text-align:center; padding:20px;">No reports uploaded yet.</td></tr>`
         : reports.map((r) => `<tr><td><strong>${escapeHtml(r.file_name)}</strong></td><td>${formatDate(r.report_date || r.uploaded_at)}</td><td><span class="chip ${r.processing_status === "VERIFIED" ? "chip-verified" : "chip-review"}">${escapeHtml(r.processing_status.replace("_", " "))}</span></td><td><a href="verify-report.html?report_id=${r.report_id}" class="btn btn-emerald btn-sm">Review</a> <a href="report-explanation.html?report_id=${r.report_id}" class="btn btn-sm btn-ghost">Explain</a></td></tr>`).join("");
 
-      remindersTbody.innerHTML = rems.length === 0
-        ? `<tr><td colspan="5" class="text-muted" style="text-align:center; padding:20px;">No reminders scheduled yet.</td></tr>`
-        : rems.slice(0, 12).map((r) => `<tr class="${r.status === "MISSED" ? "row-urgent" : ""}"><td>${formatDate(String(r.due_at).slice(0, 10))}</td><td>${escapeHtml(r.time_of_day)} &bull; ${escapeHtml(formatTime12(r.scheduled_time))}</td><td><strong>${escapeHtml(r.medicine_name)}</strong> (${escapeHtml(r.dosage)})</td><td><span class="chip ${r.status === "TAKEN" ? "chip-taken" : r.status === "MISSED" ? "chip-missed" : "chip-pending"}">${escapeHtml(r.status)}</span></td><td>${r.status !== "TAKEN" ? `<button type="button" class="btn btn-emerald btn-sm" data-cg-take="${r.reminder_id}">Confirm Taken</button>` : `<span class="text-emerald fw-700">✓ Done</span>`}</td></tr>`).join("");
+      remindersTbody.innerHTML = todayRems.length === 0
+        ? `<tr><td colspan="5" class="text-muted" style="text-align:center; padding:20px;">No reminders scheduled for today (${formatDate(today)}).</td></tr>`
+        : todayRems.map((r) => `<tr class="${r.status === "MISSED" ? "row-urgent" : ""}"><td>${formatDate(String(r.due_at).slice(0, 10))}</td><td>${escapeHtml(r.time_of_day)} &bull; ${escapeHtml(formatTime12(r.scheduled_time))}</td><td><strong>${escapeHtml(r.medicine_name)}</strong> (${escapeHtml(r.dosage)})</td><td><span class="chip ${r.status === "TAKEN" ? "chip-taken" : r.status === "MISSED" ? "chip-missed" : "chip-pending"}">${escapeHtml(r.status)}</span></td><td>${r.status !== "TAKEN" ? `<button type="button" class="btn btn-emerald btn-sm" data-cg-take="${r.reminder_id}">Confirm Taken</button>` : `<span class="text-emerald fw-700">✓ Done</span>`}</td></tr>`).join("");
 
       remindersTbody.querySelectorAll("[data-cg-take]").forEach((btn) => {
         btn.addEventListener("click", async () => {

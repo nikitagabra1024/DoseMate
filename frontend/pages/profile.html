@@ -20,7 +20,6 @@
           <p data-i18n="profile_sub">Manage personal details, emergency contacts, caregiver access, and admin activity logs.</p>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-sm" id="export-data-btn">⬇️ Export Data (JSON)</button>
           <button type="button" class="btn btn-danger btn-sm" id="reset-demo-btn">↺ Reset Demo Data</button>
         </div>
       </section>
@@ -94,17 +93,6 @@
 
           <button type="submit" class="btn btn-emerald btn-lg">✓ Save Profile &amp; Language</button>
         </form>
-
-        <hr style="border:0; border-top:1px solid var(--line); margin:26px 0;" />
-
-        <div>
-          <h3 style="font-size:1.15rem; margin-bottom:8px;">Backend FastAPI Server URL</h3>
-          <p class="text-muted mb-2" style="font-size:0.9rem;">Change this if your Uvicorn server runs on a different host or port (default: <code>http://127.0.0.1:8000</code>).</p>
-          <div class="row">
-            <input type="url" id="api-url-input" class="input" style="max-width:420px;" placeholder="http://127.0.0.1:8000" />
-            <button type="button" class="btn btn-emerald" id="save-api-url-btn">Save &amp; Test Connection</button>
-          </div>
-        </div>
       </section>
 
       <!-- TAB 2: CONSENT CONTROLS -->

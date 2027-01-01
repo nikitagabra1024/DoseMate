@@ -144,8 +144,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         setStep(2, "active");
         progressFill.style.width = "50%";
-        processMsg.textContent = "Running PyMuPDF + EasyOCR text extraction...";
-        await apiRequest(`/reports/${reportId}/process`, { method: "POST", timeoutMs: 90000 });
+        processMsg.textContent = "Reading report text... (images can take 20–40 seconds)";
+        await apiRequest(`/reports/${reportId}/process`, { method: "POST", timeoutMs: 180000 });
         setStep(2, "done");
 
         setStep(3, "active");

@@ -44,7 +44,6 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("prof-ec-name").value = prof.emergency_contact_name || "";
       document.getElementById("prof-ec-phone").value = prof.emergency_contact_phone || "";
       document.getElementById("prof-tz").value = prof.timezone || "Asia/Kolkata";
-      document.getElementById("api-url-input").value = getApiBase();
     } catch (err) {
       showToast(`Could not load profile: ${err.message}`, "error");
     }
@@ -76,13 +75,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       showToast(err.message || "Failed to save profile.", "error");
     }
-  });
-
-  document.getElementById("save-api-url-btn")?.addEventListener("click", () => {
-    const val = document.getElementById("api-url-input").value.trim().replace(/\/$/, "");
-    localStorage.setItem("dosemate_api_url", val || DEFAULT_API_BASE);
-    checkApiHealth();
-    showToast(`API URL updated to ${getApiBase()}`);
   });
 
   async function renderConsents() {
@@ -188,26 +180,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (uBody) uBody.innerHTML = `<tr><td colspan="5" class="text-red" style="text-align:center; padding:20px;">${escapeHtml(err.message)}</td></tr>`;
     }
   }
-
-  document.getElementById("export-data-btn")?.addEventListener("click", async () => {
-    try {
-      const [profile, reports, meds, rems, trends] = await Promise.all([
-        apiRequest(`/users/${user.user_id}/profile`),
-        apiRequest(`/reports?patient_id=${user.user_id}`),
-        apiRequest(`/medicines?patient_id=${user.user_id}`),
-        apiRequest(`/reminders?patient_id=${user.user_id}`),
-        apiRequest(`/trends/metrics?patient_id=${user.user_id}`),
-      ]);
-      const blob = new Blob([JSON.stringify({ profile, reports, meds, rems, trends }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `dosemate-user-${user.user_id}-${getTodayISO()}.json`;
-      a.click();
-      showToast("Your health data has been downloaded (.json).");
-    } catch (err) {
-      showToast(err.message || "Export failed.", "error");
-    }
-  });
 
   // Hide static reset demo button if present
   const resetBtn = document.getElementById("reset-demo-btn");

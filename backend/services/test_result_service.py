@@ -63,6 +63,31 @@ def _confidence_for(unit: str | None, ref: str | None, val: str) -> float:
     return min(score, 96.0)
 
 
+def _normalize_ocr_line(line: str) -> str:
+    """Fix common EasyOCR slash/letter confusions in known medical units only. Never guesses numbers."""
+    norm = re.sub(r"[:|]+", " ", line)
+    norm = re.sub(r"\s+", " ", norm).strip()
+    unit_fixes = [
+        (r"\bmg[lI1|]?d[lL]\b", "mg/dL"),
+        (r"\bg[lI1|]?d[lL]\b", "g/dL"),
+        (r"\bng[lI1|]?m[lL]\b", "ng/mL"),
+        (r"\bpg[lI1|]?m[lL]\b", "pg/mL"),
+        (r"\bmm[o0]l[lI1|]?[lL]\b", "mmol/L"),
+        (r"\bm[eE]q[lI1|]?[lL]\b", "mEq/L"),
+        (r"\bm[lI1]u[lI1|]?[lL]\b", "mIU/L"),
+        (r"\bu[lI1]u[lI1|]?m?[lL]\b", "uIU/mL"),
+        (r"\b[lI1]u[lI1|]?[lL]\b", "IU/L"),
+        (r"\bmcg[lI1|]?d[lL]\b", "mcg/dL"),
+    ]
+    for pattern, repl in unit_fixes:
+        norm = re.sub(pattern, repl, norm, flags=re.IGNORECASE)
+    # Fix OCR comma inside decimals like "4,0" -> "4.0"
+    norm = re.sub(r"(\d),(\d)", r"\1.\2", norm)
+    # Common label OCR slip "HbAic" -> "HbA1c"
+    norm = re.sub(r"\bHbA[il]c\b", "HbA1c", norm, flags=re.IGNORECASE)
+    return norm
+
+
 def parse_test_results(extracted_text: str):
     results = []
     raw_lines = [ln.strip() for ln in (extracted_text or "").splitlines() if ln.strip()]
@@ -70,12 +95,12 @@ def parse_test_results(extracted_text: str):
     # Stop parsing lab results once we enter the PRESCRIPTION section
     in_prescription = False
 
-    # Pass 1: Single-line row matching (works with our row-grouped PDF extractor)
+    # Pass 1: Single-line row matching (works with our row-grouped PDF & image extractors)
     row_pattern = re.compile(
         r"^([A-Za-z][A-Za-z0-9\s()/%-]{1,60}?)\s+"
         r"([-+]?\d+(?:\.\d+)?)\s*"
         r"(g/dL|mg/dL|mmol/L|mEq/L|ng/mL|pg/mL|mIU/L|uIU/mL|IU/L|U/L|%|cells/uL|K/uL|M/uL|fL|g/L|mg/L|mcg/dL)"
-        r"(?:\s+((?:Less than|More than|Below|Above|<|>|<=|>=)?\s*[-+]?\d+(?:\.\d+)?(?:\s*[-–to]+\s*[-+]?\d+(?:\.\d+)?)?))?$",
+        r"(?:\s+((?:Less than|More than|Below|Above|<|>|<=|>=)?\s*[-+]?\d+(?:\.\d+)?(?:(?:\s*[-–to]+\s*|\s+)[-+]?\d+(?:\.\d+)?)?))?$",
         re.IGNORECASE,
     )
 
@@ -87,9 +112,8 @@ def parse_test_results(extracted_text: str):
         if in_prescription:
             continue
 
-        # Normalize separators
-        norm = re.sub(r"[:|]+", " ", line)
-        norm = re.sub(r"\s+", " ", norm).strip()
+        # Normalize separators & common OCR unit slash confusions
+        norm = _normalize_ocr_line(line)
 
         m = row_pattern.match(norm)
         if m:

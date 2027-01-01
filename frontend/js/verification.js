@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     reExtractBtn.disabled = true;
     reExtractBtn.textContent = "Re-Extracting...";
     try {
-      await apiRequest(`/reports/${reportId}/process`, { method: "POST", timeoutMs: 90000 });
+      await apiRequest(`/reports/${reportId}/process`, { method: "POST", timeoutMs: 180000 });
       await apiRequest(`/reports/${reportId}/extract-test-results`, { method: "POST", timeoutMs: 30000 });
       await apiRequest(`/reports/${reportId}/extract-medicines`, { method: "POST", timeoutMs: 30000 });
       showToast("Re-extracted lab results & medicines cleanly!");
@@ -104,7 +104,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (lowConfBanner) {
       if (totalFlagged > 0 || (sc != null && Number(sc) < 75)) {
         lowConfBanner.style.display = "flex";
-        lowConfBanner.querySelector("[data-flag-msg]").textContent = `${totalFlagged} item(s) need manual check. DoseMate never guesses missing numbers or doses.`;
+        const msgEl = lowConfBanner.querySelector("[data-flag-msg]");
+        if (msgEl) {
+          if (sc != null && Number(sc) < 75 && totalFlagged === 0) {
+            msgEl.textContent = `This image appears blurry or hard to read (confidence ${Number(sc).toFixed(1)}%). DoseMate safely avoided guessing any numbers or medicine doses — please upload a clearer photo.`;
+          } else {
+            msgEl.textContent = `${totalFlagged} item(s) need manual check. DoseMate never guesses missing numbers or doses.`;
+          }
+        }
       } else {
         lowConfBanner.style.display = "none";
       }

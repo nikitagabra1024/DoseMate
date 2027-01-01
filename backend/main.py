@@ -1,4 +1,5 @@
 import asyncio
+import threading
 import re
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
@@ -84,6 +85,8 @@ async def _reminder_scheduler_loop():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from services.ocr_service import warmup_reader
+    threading.Thread(target=warmup_reader, daemon=True).start()
     task = asyncio.create_task(_reminder_scheduler_loop())
     try:
         yield
@@ -461,9 +464,18 @@ def create_manual_medicine(payload: MedicineManualCreate, db: Session = Depends(
             db.flush()
 
             if payload.generate_days > 0:
-                end_gen = payload.start_date + timedelta(days=payload.generate_days - 1)
-                if payload.end_date and end_gen > payload.end_date:
-                    end_gen = payload.end_date
+                if payload.end_date and payload.end_date < payload.start_date:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="End date cannot be before start date",
+                    )
+                # Generate daily reminders from start_date to end_date when end_date is set;
+                # otherwise default to a 7-day reminder list.
+                end_gen = (
+                    payload.end_date
+                    if payload.end_date
+                    else payload.start_date + timedelta(days=payload.generate_days - 1)
+                )
                 cur = payload.start_date
                 while cur <= end_gen:
                     due_at = datetime.combine(cur, payload.scheduled_time)
@@ -546,11 +558,10 @@ def create_schedule(
     if result["status"] == "error":
         raise HTTPException(status_code=400, detail=result["message"])
 
-    # Automatically generate reminders (today + next 6 days, duplicate-safe)
+    # Automatically generate daily reminders from start_date to end_date;
+    # if end_date is not set, generate a 7-day reminder list (duplicate-safe).
     gen_start = schedule_data.start_date
-    gen_end = gen_start + timedelta(days=6)
-    if schedule_data.end_date and gen_end > schedule_data.end_date:
-        gen_end = schedule_data.end_date
+    gen_end = schedule_data.end_date if schedule_data.end_date else gen_start + timedelta(days=6)
     rem_res = generate_reminders(
         schedule_id=result["schedule_id"],
         start_date=gen_start,

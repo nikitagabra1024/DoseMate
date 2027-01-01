@@ -23,7 +23,7 @@
   .sidebar-collapse-btn { display: none; }
   .app-main { margin-left: 0 !important; }
   .menu-toggle { display: inline-grid; }
-  .top-header { padding: 10px 16px; }
+  .top-header { padding: 12px 16px; min-height: 76px; }
   .app-content { padding: 18px 16px 36px; }
   .safety-footer { margin: 0 16px 20px; }
 }

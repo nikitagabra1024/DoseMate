@@ -228,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
                           .map((s) => {
                             const slotCls = s.time_of_day === "MORNING" ? "slot-morning" : s.time_of_day === "AFTERNOON" ? "slot-afternoon" : "slot-night";
                             const emoji = s.time_of_day === "MORNING" ? "🌅" : s.time_of_day === "AFTERNOON" ? "☀️" : "🌙";
-                            return `<div class="schedule-pill"><div><span class="slot-badge ${slotCls}">${emoji} ${escapeHtml(s.time_of_day)}</span> <strong style="margin-left:6px;">${escapeHtml(formatTime12(s.scheduled_time))}</strong><div class="text-muted" style="font-size:0.82rem; margin-top:3px;">${escapeHtml(s.dosage)} &bull; ${escapeHtml(s.frequency || "Daily")}</div></div><button type="button" class="btn btn-sm" data-gen-rem="${s.schedule_id}" data-start="${escapeHtml(s.start_date)}" data-end="${escapeHtml(s.end_date || "")}">Generate 7d</button></div>`;
+                            return `<div class="schedule-pill"><div><span class="slot-badge ${slotCls}">${emoji} ${escapeHtml(s.time_of_day)}</span> <strong style="margin-left:6px;">${escapeHtml(formatTime12(s.scheduled_time))}</strong><div class="text-muted" style="font-size:0.82rem; margin-top:3px;">${escapeHtml(s.dosage)} &bull; ${escapeHtml(s.frequency || "Daily")}</div></div><button type="button" class="btn btn-sm" data-gen-rem="${s.schedule_id}" data-start="${escapeHtml(s.start_date)}" data-end="${escapeHtml(s.end_date || "")}">${s.end_date ? "Sync All" : "Generate 7d"}</button></div>`;
                           })
                           .join("")
                   }
@@ -256,8 +256,11 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener("click", async () => {
           const schId = Number(btn.dataset.genRem);
           const startDate = getTodayISO() >= btn.dataset.start ? getTodayISO() : btn.dataset.start;
-          let endDate = addDaysISO(startDate, 6);
-          if (btn.dataset.end && endDate > btn.dataset.end) endDate = btn.dataset.end;
+          const endDate = btn.dataset.end ? btn.dataset.end : addDaysISO(startDate, 6);
+          if (endDate < startDate) {
+            showToast("This schedule has already ended.", "warning");
+            return;
+          }
           try {
             const res = await apiRequest(`/schedules/${schId}/generate-reminders?start_date=${startDate}&end_date=${endDate}`, { method: "POST" });
             showToast(`${res.reminders_created ?? 0} reminder(s) scheduled!`);

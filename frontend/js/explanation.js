@@ -21,12 +21,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const urgentBanner = document.getElementById("urgent-alert-banner");
   const speakBtn = document.getElementById("speak-explanation-btn");
   const speakInlineBtn = document.getElementById("speak-summary-inline-btn");
+  const refreshBtn = document.getElementById("refresh-summary-btn");
   const printBtn = document.getElementById("print-questions-btn");
   const copyBtn = document.getElementById("copy-questions-btn");
 
   const LABELS = {
     en: {
+      eyebrow: "AI Plain-Language Overview",
       heading: "Simple Summary of Your Report",
+      refreshLabel: "Refresh Summary",
+      refreshing: "Updating summary...",
+      detailsHeading: "Key Points From Your Report",
+      glanceHeading: "At a Glance",
+      glanceLow: "Lower Than Range (Low)",
+      glanceHigh: "Higher Than Range (High)",
+      glanceOk: "Within Normal Range",
+      noneListed: "None",
       testsHeading: "Individual Test Explanations",
       refLabel: "Reference",
       notListed: "Not listed",
@@ -49,7 +59,16 @@ document.addEventListener("DOMContentLoaded", () => {
       statusMap: { PENDING: "Pending", CONFIRMED: "Confirmed", NEEDS_REVIEW: "Needs Review" },
     },
     hi: {
+      eyebrow: "एआई सरल रिपोर्ट सारांश",
       heading: "आपकी रिपोर्ट का सरल सारांश",
+      refreshLabel: "सारांश अपडेट करें",
+      refreshing: "सारांश तैयार हो रहा है...",
+      detailsHeading: "रिपोर्ट की मुख्य बातें",
+      glanceHeading: "एक नज़र में",
+      glanceLow: "सामान्य से कम",
+      glanceHigh: "सामान्य से अधिक",
+      glanceOk: "सामान्य सीमा के भीतर",
+      noneListed: "कोई नहीं",
       testsHeading: "प्रत्येक जाँच का सरल विवरण",
       refLabel: "संदर्भ सीमा",
       notListed: "दर्ज नहीं",
@@ -72,7 +91,16 @@ document.addEventListener("DOMContentLoaded", () => {
       statusMap: { PENDING: "बाकी", CONFIRMED: "सत्यापित", NEEDS_REVIEW: "समीक्षा बाकी" },
     },
     mr: {
+      eyebrow: "एआय सोपा अहवाल सारांश",
       heading: "तुमच्या अहवालाचा सोपा सारांश",
+      refreshLabel: "सारांश अद्ययावत करा",
+      refreshing: "सारांश तयार होत आहे...",
+      detailsHeading: "अहवालातील मुख्य मुद्दे",
+      glanceHeading: "एका दृष्टीक्षेपात",
+      glanceLow: "मर्यादेपेक्षा कमी",
+      glanceHigh: "मर्यादेपेक्षा जास्त",
+      glanceOk: "सामान्य मर्यादेत",
+      noneListed: "काही नाही",
       testsHeading: "प्रत्येक चाचणीचे सोपे स्पष्टीकरण",
       refLabel: "संदर्भ मर्यादा",
       notListed: "नोंदवलेले नाही",
@@ -107,27 +135,43 @@ document.addEventListener("DOMContentLoaded", () => {
     return "normal";
   }
 
+  function parseExplanationLines(rawText) {
+    if (!rawText) return [];
+    const lines = String(rawText)
+      .split(/\r?\n|;\s+/)
+      .map((s) => s.replace(/^[•\-\*]\s*/, "").trim())
+      .filter((s) => s.length > 0 && s.length < 260);
+    return lines.slice(0, 8);
+  }
+
   let currentSpeechText = "";
 
-  async function renderExplanation() {
+  async function renderExplanation(forceRefresh = false) {
     if (!reportId) return;
     document.querySelectorAll("[data-explain-lang]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.explainLang === activeExplainLang);
     });
     const lbl = LABELS[activeExplainLang] || LABELS.en;
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt("summary-eyebrow", lbl.eyebrow);
     summaryTitle.textContent = lbl.heading;
-    const testsH = document.getElementById("individual-tests-heading");
-    const safetyLbl = document.getElementById("safety-note-label");
-    const urgTitle = document.getElementById("urgent-banner-title");
-    const urgBody = document.getElementById("urgent-banner-body");
-    const qTitle = document.getElementById("questions-card-title");
-    const qSub = document.getElementById("questions-card-sub");
-    if (testsH) testsH.textContent = lbl.testsHeading;
-    if (safetyLbl) safetyLbl.textContent = lbl.safetyLabel;
-    if (urgTitle) urgTitle.textContent = lbl.urgentTitle;
-    if (urgBody) urgBody.textContent = lbl.urgentBody;
-    if (qTitle) qTitle.textContent = lbl.qTitle;
-    if (qSub) qSub.textContent = lbl.qSub;
+    setTxt("refresh-summary-label", forceRefresh ? lbl.refreshing : lbl.refreshLabel);
+    setTxt("summary-details-heading", lbl.detailsHeading);
+    setTxt("glance-heading", lbl.glanceHeading);
+    setTxt("glance-low-label", lbl.glanceLow);
+    setTxt("glance-high-label", lbl.glanceHigh);
+    setTxt("glance-ok-label", lbl.glanceOk);
+    setTxt("individual-tests-heading", lbl.testsHeading);
+    setTxt("safety-note-label", lbl.safetyLabel);
+    setTxt("urgent-banner-title", lbl.urgentTitle);
+    setTxt("urgent-banner-body", lbl.urgentBody);
+    setTxt("questions-card-title", lbl.qTitle);
+    setTxt("questions-card-sub", lbl.qSub);
+
+    const detailsWrap = document.getElementById("summary-details-wrap");
+    const detailsList = document.getElementById("summary-details-list");
+
+    if (refreshBtn) refreshBtn.disabled = true;
     summaryText.textContent =
       activeExplainLang === "hi"
         ? "आपकी रिपोर्ट का सरल सारांश तैयार किया जा रहा है..."
@@ -136,16 +180,38 @@ document.addEventListener("DOMContentLoaded", () => {
           : "Preparing your plain-language summary...";
 
     try {
+      const explainPath = `/reports/${reportId}/explanations?lang=${activeExplainLang.toUpperCase()}`;
       const [expRes, trRes] = await Promise.all([
-        apiRequest(`/reports/${reportId}/explanations?lang=${activeExplainLang.toUpperCase()}`, { timeoutMs: 20000 }),
+        apiRequest(explainPath, {
+          method: forceRefresh ? "POST" : "GET",
+          timeoutMs: 28000,
+        }),
         apiRequest(`/reports/${reportId}/test-results`),
       ]);
       const results = trRes.test_results || [];
-      const flagged = results.filter((r) => ["above", "below"].includes(classifyResult(r))).map((r) => r.test_name);
+      const lowItems = results.filter((r) => classifyResult(r) === "below").map((r) => r.test_name);
+      const highItems = results.filter((r) => classifyResult(r) === "above").map((r) => r.test_name);
+      const okItems = results.filter((r) => classifyResult(r) === "normal").map((r) => r.test_name);
+      const flagged = [...lowItems, ...highItems];
 
       summaryText.textContent = expRes.summary || "No summary available.";
       safetyNoteEl.textContent = expRes.safety_note || "";
       urgentBanner.style.display = flagged.length > 0 ? "flex" : "none";
+
+      setTxt("glance-low-list", lowItems.length ? lowItems.join(", ") : lbl.noneListed);
+      setTxt("glance-high-list", highItems.length ? highItems.join(", ") : lbl.noneListed);
+      setTxt("glance-ok-list", okItems.length ? okItems.join(", ") : lbl.noneListed);
+
+      const bullets = parseExplanationLines(expRes.explanation);
+      if (detailsWrap && detailsList) {
+        if (bullets.length > 0) {
+          detailsList.innerHTML = bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("");
+          detailsWrap.style.display = "block";
+        } else {
+          detailsList.innerHTML = "";
+          detailsWrap.style.display = "none";
+        }
+      }
 
       if (findingsList) {
         findingsList.innerHTML = results.length === 0
@@ -188,8 +254,14 @@ document.addEventListener("DOMContentLoaded", () => {
       questionsList.innerHTML = qs.map((q, i) => `<li class="question-item"><input type="checkbox" id="doc-q-${i}"><label for="doc-q-${i}" style="cursor:pointer;">${escapeHtml(q)}</label></li>`).join("");
 
       currentSpeechText = `${lbl.heading}. ${expRes.summary || ""} ${expRes.safety_note || ""}`;
+      if (forceRefresh) showToast("Summary refreshed!");
     } catch (err) {
       summaryText.textContent = `Could not fetch explanation: ${err.message}`;
+    } finally {
+      if (refreshBtn) {
+        refreshBtn.disabled = false;
+        setTxt("refresh-summary-label", lbl.refreshLabel);
+      }
     }
   }
 
@@ -218,6 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   speakBtn?.addEventListener("click", () => speakText(currentSpeechText, activeExplainLang, speakBtn));
   speakInlineBtn?.addEventListener("click", () => speakText(currentSpeechText, activeExplainLang, speakInlineBtn));
+  refreshBtn?.addEventListener("click", () => { stopSpeech(); renderExplanation(true); });
   printBtn?.addEventListener("click", () => window.print());
   copyBtn?.addEventListener("click", async () => {
     const items = [...document.querySelectorAll("#doctor-questions-list label")].map((l, i) => `${i + 1}. ${l.textContent}`);

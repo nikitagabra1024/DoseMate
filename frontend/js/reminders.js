@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
         for (const m of ((medRes && medRes.medicines) || []).filter((x) => x.status === "ACTIVE")) {
           for (const sch of (m.schedules || []).filter((s) => s.is_enabled)) {
             const sStart = today >= sch.start_date ? today : sch.start_date;
-            const sEnd = sch.end_date && end > sch.end_date ? sch.end_date : end;
+            const sEnd = sch.end_date ? sch.end_date : end;
             if (sStart <= sEnd) {
               const g = await apiRequest(`/schedules/${sch.schedule_id}/generate-reminders?start_date=${sStart}&end_date=${sEnd}`, { method: "POST" }).catch(() => null);
               if (g) createdAny += Number(g.reminders_created || 0);
@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderGroupedSlots(rems) {
     if (rems.length === 0) {
-      slotsContainer.innerHTML = `<div class="empty-state"><span class="empty-icon">⏰</span><h3>No reminders scheduled for today</h3><p>Add a medicine schedule or click "Generate Next 7 Days".</p><a href="add-medicine.html" class="btn btn-emerald mt-2">+ Add Medicine</a></div>`;
+      slotsContainer.innerHTML = `<div class="empty-state"><span class="empty-icon">⏰</span><h3>No reminders scheduled for today</h3><p>Add a medicine schedule or click "Sync Reminders".</p><a href="add-medicine.html" class="btn btn-emerald mt-2">+ Add Medicine</a></div>`;
       return;
     }
 
@@ -197,7 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const m of (medRes.medicines || []).filter((x) => x.status === "ACTIVE")) {
         for (const sch of (m.schedules || []).filter((s) => s.is_enabled)) {
           const sStart = start >= sch.start_date ? start : sch.start_date;
-          const sEnd = sch.end_date && end > sch.end_date ? sch.end_date : end;
+          const sEnd = sch.end_date ? sch.end_date : end;
           if (sStart <= sEnd) {
             const res = await apiRequest(`/schedules/${sch.schedule_id}/generate-reminders?start_date=${sStart}&end_date=${sEnd}`, { method: "POST" });
             totalCreated += Number(res.reminders_created || 0);

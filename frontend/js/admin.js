@@ -75,18 +75,18 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = filtered
       .map((u) => {
         const isSelf = u.user_id === user.user_id;
+        const roleBadgeClass =
+          u.account_type === "ADMIN"
+            ? "chip-urgent"
+            : u.account_type === "CAREGIVER"
+              ? "chip-blue"
+              : "chip-verified";
         return `
           <tr>
             <td>#${u.user_id}</td>
             <td><strong>${escapeHtml(u.full_name)}</strong><br><span class="text-muted" style="font-size:0.8rem;">${escapeHtml(u.phone || "No phone")}</span></td>
             <td>${escapeHtml(u.email)}</td>
-            <td>
-              <select class="select" data-role-select="${u.user_id}" style="min-height:36px; width:140px; padding:4px 10px;" ${isSelf ? "disabled" : ""}>
-                <option value="PATIENT" ${u.account_type === "PATIENT" ? "selected" : ""}>PATIENT</option>
-                <option value="CAREGIVER" ${u.account_type === "CAREGIVER" ? "selected" : ""}>CAREGIVER</option>
-                <option value="ADMIN" ${u.account_type === "ADMIN" ? "selected" : ""}>ADMIN</option>
-              </select>
-            </td>
+            <td><span class="chip ${roleBadgeClass}">${escapeHtml(u.account_type)}</span></td>
             <td><span class="chip ${u.is_active ? "chip-active" : "chip-failed"}">${u.is_active ? "ACTIVE" : "INACTIVE"}</span></td>
             <td>
               ${
@@ -98,22 +98,6 @@ document.addEventListener("DOMContentLoaded", () => {
           </tr>`;
       })
       .join("");
-
-    tbody.querySelectorAll("[data-role-select]").forEach((sel) => {
-      sel.addEventListener("change", async () => {
-        const id = Number(sel.dataset.roleSelect);
-        try {
-          await apiRequest(`/admin/users/${id}/role`, {
-            method: "PUT",
-            body: JSON.stringify({ account_type: sel.value, admin_user_id: user.user_id }),
-          });
-          showToast(`Role updated to ${sel.value}.`);
-          loadAll();
-        } catch (err) {
-          showToast(err.message || "Could not update role.", "error");
-        }
-      });
-    });
 
     tbody.querySelectorAll("[data-toggle-active]").forEach((btn) => {
       btn.addEventListener("click", async () => {

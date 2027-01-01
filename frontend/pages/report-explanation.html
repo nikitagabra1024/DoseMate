@@ -57,26 +57,60 @@
         </div>
       </div>
 
+      <section class="summary-hero summary-hero-featured" aria-labelledby="summary-heading">
+        <div class="summary-hero-head">
+          <div>
+            <div class="summary-eyebrow" id="summary-eyebrow">AI Plain-Language Overview</div>
+            <h2 id="summary-heading">Simple Summary of Your Report</h2>
+          </div>
+          <div class="row no-print" style="gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="refresh-summary-btn">
+              <span aria-hidden="true">↻</span>
+              <span id="refresh-summary-label">Refresh Summary</span>
+            </button>
+            <button type="button" class="btn btn-voice" id="speak-summary-inline-btn">
+              <span aria-hidden="true">🔊</span>
+              <span data-speak-label data-i18n="listen_summary">Listen to AI Summary</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="summary-hero-body">
+          <div class="summary-main-col">
+            <p id="summary-body" class="summary-lead">Loading explanation...</p>
+            <div id="summary-details-wrap" class="summary-details-wrap" style="display:none;">
+              <h3 id="summary-details-heading">Key Points From Your Report</h3>
+              <ul id="summary-details-list" class="summary-points"></ul>
+            </div>
+          </div>
+
+          <aside class="summary-glance" id="summary-glance" aria-label="At a glance summary">
+            <div class="glance-title" id="glance-heading">At a Glance</div>
+            <div class="glance-item is-low">
+              <span class="glance-label" id="glance-low-label">Lower Than Range</span>
+              <span class="glance-value" id="glance-low-list">—</span>
+            </div>
+            <div class="glance-item is-high">
+              <span class="glance-label" id="glance-high-label">Higher Than Range</span>
+              <span class="glance-value" id="glance-high-list">—</span>
+            </div>
+            <div class="glance-item is-ok">
+              <span class="glance-label" id="glance-ok-label">Within Normal Range</span>
+              <span class="glance-value" id="glance-ok-list">—</span>
+            </div>
+          </aside>
+        </div>
+
+        <div class="disclaimer-box" style="margin-top:18px;">
+          <strong id="safety-note-label">⚠️ Important Safety Note:</strong>
+          <span id="summary-safety-note">This is a simplified description, not a diagnosis. Discuss the results with your doctor.</span>
+        </div>
+      </section>
+
       <div class="explanation-grid">
         <section>
-          <div class="summary-hero">
-            <div class="row-between" style="align-items:center; gap:12px;">
-              <h2 id="summary-heading">Simple Summary of Your Report</h2>
-              <button type="button" class="btn btn-voice no-print" id="speak-summary-inline-btn">
-                <span aria-hidden="true">🔊</span>
-                <span data-speak-label data-i18n="listen_summary">Listen to AI Summary</span>
-              </button>
-            </div>
-            <p id="summary-body">Loading explanation...</p>
-          </div>
-
           <h2 class="section-title mb-2" id="individual-tests-heading">Individual Test Explanations</h2>
           <div class="finding-list" id="findings-list"></div>
-
-          <div class="disclaimer-box">
-            <strong id="safety-note-label">⚠️ Important Safety Note:</strong>
-            <span id="summary-safety-note">This is a simplified description, not a diagnosis. Discuss the results with your doctor.</span>
-          </div>
         </section>
 
         <aside class="panel">

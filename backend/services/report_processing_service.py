@@ -2,7 +2,7 @@
 from sqlalchemy.orm import Session
 
 from models import MedicalReport, ReportExtraction
-from services.ocr_service import extract_text
+from services.ocr_service import extract_text_with_meta
 
 
 def process_medical_report(report_id: int, db: Session):
@@ -23,11 +23,14 @@ def process_medical_report(report_id: int, db: Session):
         report.processing_status = "PROCESSING"
         db.commit()
 
-        # Extract text using OCR
-        extracted_text = extract_text(
+        # Extract text + confidence + blur detection using OCR
+        meta = extract_text_with_meta(
             report.file_path,
             report.file_type
         )
+        extracted_text = meta["text"]
+        confidence_score = meta.get("confidence_score")
+        engine_name = meta.get("engine") or "PyMuPDF + EasyOCR"
 
         if not extracted_text.strip():
             report.processing_status = "NEEDS_REVIEW"
@@ -43,13 +46,15 @@ def process_medical_report(report_id: int, db: Session):
 
         if extraction:
             extraction.extracted_text = extracted_text
-            extraction.extraction_engine = "PyMuPDF + EasyOCR"
+            extraction.extraction_engine = engine_name
+            extraction.confidence_score = confidence_score
             extraction.extraction_status = extraction_status
         else:
             extraction = ReportExtraction(
                 report_id=report.report_id,
                 extracted_text=extracted_text,
-                extraction_engine="PyMuPDF + EasyOCR",
+                extraction_engine=engine_name,
+                confidence_score=confidence_score,
                 extraction_status=extraction_status
             )
             db.add(extraction)
@@ -62,6 +67,10 @@ def process_medical_report(report_id: int, db: Session):
             "report_id": report.report_id,
             "extraction_id": extraction.extraction_id,
             "extracted_text": extraction.extracted_text,
+            "confidence_score": float(extraction.confidence_score) if extraction.confidence_score is not None else None,
+            "extraction_engine": extraction.extraction_engine,
+            "is_blurry": bool(meta.get("is_blurry")),
+            "sharpness": meta.get("sharpness"),
             "processing_status": report.processing_status
         }
 

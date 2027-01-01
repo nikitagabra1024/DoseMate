@@ -943,7 +943,6 @@ function renderAppShell(activeNav = "") {
         { key: "reports", href: `${base}pages/report-history.html`, icon: NAV_ICONS.reports, label: "nav_reports" },
         { key: "verify", href: `${base}pages/verify-report.html`, icon: NAV_ICONS.verify, label: "nav_verify" },
         { key: "explain", href: `${base}pages/report-explanation.html`, icon: NAV_ICONS.explain, label: "nav_explain" },
-        { key: "trends", href: `${base}pages/health-trends.html`, icon: NAV_ICONS.trends, label: "nav_trends" },
       ],
     },
     {
@@ -1059,7 +1058,6 @@ function renderAppShell(activeNav = "") {
               <span aria-hidden="true">◐</span>
               <span data-i18n="a11y_contrast">${t("a11y_contrast")}</span>
             </button>
-            <span class="api-status" data-api-status>${t("api_checking")}</span>
           </div>
         </header>
 
